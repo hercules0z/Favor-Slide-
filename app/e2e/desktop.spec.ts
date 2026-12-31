@@ -22,6 +22,13 @@ const isUp = () => fetch(`http://localhost:${PORT}/`).then(() => true, () => fal
 const converters = () =>
   execFileSync('tasklist', { encoding: 'utf8' }).split('favor-converter.exe').length - 1;
 
+/** The parts of Electron's BrowserWindow that this test uses. Electron is not installed here. */
+interface TestWindow {
+  setIgnoreMouseEvents(ignore: boolean): void;
+  setSkipTaskbar(skip: boolean): void;
+  webContents: { on(name: 'before-input-event', act: (event: Event) => void): void };
+}
+
 test('the Windows app works by itself, in its own windows', async () => {
   test.setTimeout(330_000);
   const convertersBefore = converters();
@@ -50,13 +57,13 @@ test('the Windows app works by itself, in its own windows', async () => {
     const app = await _electron.launch({ executablePath: exe, args, env, timeout: 60_000 });
     // The windows open on a real screen. Whoever uses this computer must not change the test.
     await app.evaluate(({ app, BrowserWindow }) => {
-      const shield = (window: Electron.BrowserWindow) => {
+      const shield = (window: TestWindow) => {
         window.setIgnoreMouseEvents(true);
         window.setSkipTaskbar(true);
-        window.webContents.on('before-input-event', (event) => event.preventDefault());
+        window.webContents.on('before-input-event', (event: Event) => event.preventDefault());
       };
       BrowserWindow.getAllWindows().forEach(shield);
-      app.on('browser-window-created', (_event, window) => shield(window));
+      app.on('browser-window-created', (_event: unknown, window: TestWindow) => shield(window));
     });
     return app;
   };
