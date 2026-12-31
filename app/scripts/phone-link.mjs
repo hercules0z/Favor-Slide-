@@ -7,9 +7,13 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:https';
 import { networkInterfaces } from 'node:os';
+import { pathToFileURL } from 'node:url';
 import { openEvents, readJson, sendJson } from './http.mjs';
 
-const KEEP = new URL('../.phone-link/', import.meta.url);
+/** The Windows program keeps its data outside the app's folder, so that updates do not lose it. */
+const KEEP = process.env.FAVOR_DATA
+  ? pathToFileURL(`${process.env.FAVOR_DATA}/phone-link/`)
+  : new URL('../.phone-link/', import.meta.url);
 /** How long the link survives after the presenter's page has gone, for example in a reload. */
 const LAPTOP_GONE_MS = 15_000;
 

@@ -1,28 +1,66 @@
 # Favor Slides
 
-Move your slides with your voice: say “Hey Favor, next slide”. Works with PowerPoint
+Move your slides with your voice: say **“Hey Favor, next slide”**. It works with PowerPoint
 and PDF files, and without internet.
 
-- Voice commands for moving, finding a slide by topic, a black screen and timers
+### [⬇ Download for Windows](https://github.com/hercules0z/Favor-Slide-/releases/latest/download/FavorSlides.exe)
+
+One file, about 111 MB, for Windows 10 and 11. No administrator rights needed.
+See the **[installation guide](INSTALL.md)** for the first start, updates and help.
+
+![The presenter’s screen, after a voice command moved the slide](docs/screenshots/presenting.png)
+
+## What it does
+
+- **Voice commands** for moving, finding a slide by its topic, a black screen and timers
+- **Works without internet.** Listening happens on the laptop, and sound is never saved
 - **Train my voice**, for when Favor mishears you
-- Your phone as a wireless microphone and remote
-- Control of PowerPoint itself on Windows, so animations and videos are kept
-- Sound is never saved, and with offline listening it never leaves your devices
+- **Your phone** as a wireless microphone and remote
+- **PowerPoint control** on Windows, so animations and videos are kept
+- **Speaker notes and the next slide** on your laptop, clean slides on the projector
 
-## Start
+## What you can say
 
-You need Chrome, Node.js, Python 3.10 or newer, and LibreOffice (for PowerPoint files).
+| Say “Hey Favor” and then | What happens |
+| --- | --- |
+| next slide, go back | Moves one slide |
+| go to slide 5, first slide, last slide | Jumps to a slide |
+| show the slide about firewalls | Finds a slide by its words |
+| black screen, resume | Hides and shows the slide |
+| start a 5-minute timer, stop the timer | Shows a countdown |
 
-```
-cd app
-npm install
-npm start
-```
+## Screenshots
 
-See [app/README.md](app/README.md) for everything else.
+**My slides:** upload and keep your presentations.
+
+![My slides](docs/screenshots/my-slides.png)
+
+**Voice check:** try the commands in a new room.
+
+![Voice check](docs/screenshots/voice-check.png)
+
+**Train my voice:** Favor learns how you sound.
+
+![Train my voice](docs/screenshots/train-my-voice.png)
+
+**Present:** choose your slides and start.
+
+![Present](docs/screenshots/present.png)
+
+**On the projector and on your phone**
+
+<img src="docs/screenshots/projector.png" alt="The projector shows only the slide" width="66%"> <img src="docs/screenshots/phone.png" alt="The phone as microphone and remote" width="26%">
+
+## For developers
+
+Start with [From the source code](INSTALL.md#from-the-source-code), then see
+[app/README.md](app/README.md) for tests and how the code is arranged.
 
 | Folder | What it holds |
 | --- | --- |
 | `app` | The app, its local server and its tests |
 | `converter` | Turns PowerPoint files into slides |
 | `powerpoint-helper` | Controls PowerPoint on Windows |
+| `windows-app` | Packs everything into `FavorSlides.exe` |
+
+[MIT License](LICENSE)

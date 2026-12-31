@@ -14,14 +14,16 @@ const folder = fileURLToPath(new URL('../../powerpoint-helper/', import.meta.url
 const SOURCE = path.join(folder, 'FavorPowerPoint.cs');
 const PROGRAM = path.join(folder, 'bin', 'FavorPowerPoint.exe');
 /** Part of every Windows 10 and 11. */
-const COMPILER = path.join(
+export const COMPILER = path.join(
   process.env.WINDIR ?? 'C:\\Windows', 'Microsoft.NET', 'Framework64', 'v4.0.30319', 'csc.exe',
 );
 const PAGE_GONE_MS = 10_000;
 const ANSWER_MS = 20_000;
 const COMMANDS = ['next', 'back', 'first', 'last', 'goto', 'black', 'resume'];
 
-async function build() {
+export async function buildHelper() {
+  // The Windows program brings only the finished helper.
+  if (!existsSync(SOURCE)) return;
   if (existsSync(PROGRAM) && statSync(PROGRAM).mtimeMs > statSync(SOURCE).mtimeMs) return;
   await mkdir(path.dirname(PROGRAM), { recursive: true });
   await promisify(execFile)(COMPILER, [
@@ -39,7 +41,7 @@ export function createPowerPoint() {
   const waiting = new Map();
 
   async function start() {
-    await build();
+    await buildHelper();
     const child = spawn(PROGRAM, [], { stdio: ['pipe', 'pipe', 'inherit'], windowsHide: true });
     child.on('exit', () => {
       if (helper !== child) return;

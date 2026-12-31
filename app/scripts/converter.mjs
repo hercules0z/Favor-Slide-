@@ -7,6 +7,8 @@ const folder = fileURLToPath(new URL('../../converter/', import.meta.url));
 // Its own Python packages, so it never disturbs, or depends on, the ones on the computer.
 const python =
   process.platform === 'win32' ? `${folder}.venv\\Scripts\\python.exe` : `${folder}.venv/bin/python`;
+/** In the Windows program, the converter needs no Python. */
+const packed = fileURLToPath(new URL('../../favor-converter/favor-converter.exe', import.meta.url));
 const READY = `${folder}.venv/favor-ready`;
 
 let running = null;
@@ -19,7 +21,11 @@ for (const signal of ['SIGINT', 'SIGTERM', 'SIGBREAK']) process.on(signal, () =>
 
 function run(command, args) {
   return new Promise((resolve, reject) => {
-    running = spawn(command, args, { cwd: folder, stdio: ['ignore', 'ignore', 'inherit'] });
+    running = spawn(command, args, {
+      cwd: existsSync(folder) ? folder : undefined,
+      stdio: ['ignore', 'ignore', 'inherit'],
+      windowsHide: true,
+    });
     running.on('error', reject);
     running.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`${command}: ${code}`))));
   });
@@ -28,6 +34,7 @@ function run(command, args) {
 /** Sets the converter up the first time, which needs internet, then runs it. */
 export async function startConverter(port) {
   try {
+    if (existsSync(packed)) return await run(packed, [String(port)]);
     if (!existsSync(READY)) {
       console.log('Setting up the PowerPoint converter. This happens once and needs internet.');
       await run(process.env.FAVOR_PYTHON ?? 'python', ['-m', 'venv', '.venv']);

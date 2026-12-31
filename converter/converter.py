@@ -40,7 +40,7 @@ def find_libreoffice() -> str | None:
 async def lifespan(app: FastAPI):
     # LibreOffice gets its own settings folder, so it works while the user has it open.
     # It is kept, because making a new one takes about 20 seconds.
-    app.state.profile = Path(__file__).parent / ".libreoffice"
+    app.state.profile = Path(os.environ.get("FAVOR_DATA", Path(__file__).parent)) / ".libreoffice"
     # One settings folder can be used by one LibreOffice at a time.
     app.state.turn = asyncio.Lock()
     yield
@@ -65,7 +65,11 @@ async def convert(file: UploadFile) -> dict:
     if file.size is None or file.size > MAX_BYTES:
         raise HTTPException(413, "The file is larger than 100 MB. Make the pictures smaller first.")
     if find_libreoffice() is None:
-        raise HTTPException(503, "LibreOffice is not installed where the converter runs.")
+        raise HTTPException(
+            503,
+            "PowerPoint files need LibreOffice, which is free: libreoffice.org. "
+            "Install it, or save the file as PDF from PowerPoint.",
+        )
 
     with tempfile.TemporaryDirectory(prefix="favor-", ignore_cleanup_errors=True) as folder:
         # Our own file name: the uploaded one is never used as a path.
