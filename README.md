@@ -3,9 +3,9 @@
 Move your slides with your voice: say **“Hey Favor, next slide”**. It works with PowerPoint
 and PDF files, and without internet.
 
-### [⬇ Download for Windows](https://github.com/hercules0z/Favor-Slide-/releases/latest/download/FavorSlides.exe)
+### [⬇ Download for Windows](https://github.com/hercules0z/Favor-Slide-/releases/latest/download/FavorSlides-Setup.exe)
 
-One file, about 111 MB, for Windows 10 and 11. No administrator rights needed.
+A desktop app for Windows 10 and 11 (about 181 MB). No administrator rights needed.
 See the **[installation guide](INSTALL.md)** for the first start, updates and help.
 
 ![The presenter’s screen, after a voice command moved the slide](docs/screenshots/presenting.png)
@@ -61,7 +61,7 @@ Start with [From the source code](INSTALL.md#from-the-source-code), then see
 | `app` | The app, its local server and its tests |
 | `converter` | Turns PowerPoint files into slides |
 | `powerpoint-helper` | Controls PowerPoint on Windows |
-| `windows-app` | Packs everything into `FavorSlides.exe` |
+| `windows-app` | The desktop app for Windows, and its installer |
 | [Product specification](Favor%20Slides%20product%20specification/Favor%20Slides%20product%20specification.md) | The plan: who it is for, features and quality targets |
 | [Screen designs](Voice%20slide%20app%20screens-project/README.md) | The first designs of the five screens |
 

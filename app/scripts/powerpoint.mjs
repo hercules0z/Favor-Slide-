@@ -14,7 +14,7 @@ const folder = fileURLToPath(new URL('../../powerpoint-helper/', import.meta.url
 const SOURCE = path.join(folder, 'FavorPowerPoint.cs');
 const PROGRAM = path.join(folder, 'bin', 'FavorPowerPoint.exe');
 /** Part of every Windows 10 and 11. */
-export const COMPILER = path.join(
+const COMPILER = path.join(
   process.env.WINDIR ?? 'C:\\Windows', 'Microsoft.NET', 'Framework64', 'v4.0.30319', 'csc.exe',
 );
 const PAGE_GONE_MS = 10_000;
@@ -22,7 +22,7 @@ const ANSWER_MS = 20_000;
 const COMMANDS = ['next', 'back', 'first', 'last', 'goto', 'black', 'resume'];
 
 export async function buildHelper() {
-  // The Windows program brings only the finished helper.
+  // The Windows app brings only the finished helper.
   if (!existsSync(SOURCE)) return;
   if (existsSync(PROGRAM) && statSync(PROGRAM).mtimeMs > statSync(SOURCE).mtimeMs) return;
   await mkdir(path.dirname(PROGRAM), { recursive: true });

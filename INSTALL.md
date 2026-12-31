@@ -2,24 +2,24 @@
 
 There are two ways. Most people want the first.
 
-- [Windows program](#windows-program): download one file and open it.
+- [Windows app](#windows-app): download the installer and open it.
 - [From the source code](#from-the-source-code): for developers, and for Mac and Linux.
 
-## Windows program
+## Windows app
 
-**You need:** Windows 10 or 11 (64-bit), Google Chrome, a microphone, and about 400 MB of
-free space. You do not need administrator rights.
+**You need:** Windows 10 or 11 (64-bit), a microphone, and about 1 GB of free space. You do
+not need a browser, or administrator rights.
 
 ### 1. Download
 
-**[Download FavorSlides.exe](https://github.com/hercules0z/Favor-Slide-/releases/latest/download/FavorSlides.exe)** (about 111 MB)
+**[Download FavorSlides-Setup.exe](https://github.com/hercules0z/Favor-Slide-/releases/latest/download/FavorSlides-Setup.exe)** (about 181 MB)
 
 You can also copy the file to another laptop with a flash drive. It needs no internet.
 
-### 2. Open it
+### 2. Install it
 
-Double-click `FavorSlides.exe`. The first time, Windows may show a blue window that says
-“Windows protected your PC”. It appears because the program is new and has no paid
+Double-click `FavorSlides-Setup.exe`. Windows may show a blue window that says
+“Windows protected your PC”. It appears because the app is new and has no paid
 certificate. If you downloaded the file from this page, choose **More info**, then
 **Run anyway**.
 
@@ -29,15 +29,15 @@ certificate. If you downloaded the file from this page, choose **More info**, th
 Run this in PowerShell, in the folder with the file:
 
 ```powershell
-Get-FileHash .\FavorSlides.exe
+Get-FileHash .\FavorSlides-Setup.exe
 ```
 
 The result must be the same as the SHA-256 on the
 [release page](https://github.com/hercules0z/Favor-Slide-/releases/latest).
 </details>
 
-The first start unpacks the app, which can take up to a minute. Then Favor Slides opens in
-your browser, at `http://localhost:4321`. An icon beside the clock shows that it is running.
+Favor Slides installs itself, then opens in its own window. It also adds an icon to the
+desktop and the Start menu.
 
 ### 3. Add LibreOffice, for PowerPoint files
 
@@ -48,35 +48,43 @@ slides as PDF from PowerPoint and upload that.
 ### 4. Try your voice
 
 1. Upload a presentation under **My slides**.
-2. Open **Voice check**, turn on the microphone, and allow it when the browser asks.
+2. Open **Voice check** and turn on the microphone.
 3. If Favor mishears you, open **Train my voice**. It takes about three minutes.
-4. Open **Present** and choose your slides. Drag the projector window to the projector and
-   click it to fill the screen.
+4. Connect the projector. In Windows, press **Windows + P** and choose **Extend**.
+5. Open **Present** and choose your slides. They fill the projector, and your notes stay on
+   the laptop. With only one screen, the slides open in a second window.
 
 ### Every day
 
-- **Open it again:** double-click `FavorSlides.exe`, or the icon beside the clock.
-- **Close it:** right-click the icon beside the clock and choose **Quit**. The icon may be
-  behind the small arrow.
-- **Update:** quit, download the new file, and open it. Your presentations stay.
-- **Remove:** quit, then delete `FavorSlides.exe` and the folder `%LOCALAPPDATA%\Favor Slides`.
-  Your presentations are kept by the browser. Remove them first under **My slides**, or
-  clear the browser’s data for `localhost`.
+- **Open it:** use the Favor Slides icon on the desktop or in the Start menu.
+- **Close it:** close the window.
+- **Update:** close Favor Slides, then download and open the new installer. Your
+  presentations stay.
+- **Remove:** in Windows, open **Settings**, **Apps**, **Installed apps**, and uninstall
+  Favor Slides. Your presentations stay in `%APPDATA%\Favor Slides`, in case you install it
+  again. Delete that folder to remove them too.
+
+### If you used `FavorSlides.exe` or the browser before
+
+Your presentations there do not move by themselves. Upload them again, or choose
+**Save to a file** beside each one there, and open that file here.
+If you have the old `FavorSlides.exe`, quit it from its icon beside the clock, then delete it
+and the folder `%LOCALAPPDATA%\Favor Slides`.
 
 ## If something goes wrong
 
 | What you see | What to do |
 | --- | --- |
-| “Favor Slides could not start” and a port | Another program uses port 4321. Restart the laptop and open Favor Slides first |
-| The microphone is blocked | Click the icon beside the web address and allow the microphone |
+| “Favor Slides could not start” and a port | Another program uses that port. Restart the laptop and open Favor Slides first |
+| The microphone is blocked | In Windows, open **Settings**, **Privacy & security**, **Microphone**, and allow desktop apps |
 | Commands are missed | Move closer to the microphone, then use **Voice check** and **Train my voice** |
-| The projector window does not open | Allow pop-ups for the page, or choose **Open projector window** |
+| The projector shows the laptop’s screen | Press **Windows + P** and choose **Extend**, then start the show again |
 | “PowerPoint files need LibreOffice” | Install LibreOffice, or save the slides as PDF |
-| The phone page does not open | Use the same Wi-Fi. If Windows asks about network access for Node.js, allow it. Some school Wi-Fi keeps devices apart: use the phone’s hotspot |
+| The phone page does not open | Use the same Wi-Fi. If Windows asks about network access for Favor Slides, allow it. Some school Wi-Fi keeps devices apart: use the phone’s hotspot |
 | The phone says the page is not private | This is expected, because the phone talks straight to your laptop. Choose **Advanced**, then continue |
 
 Still stuck? [Open an issue](https://github.com/hercules0z/Favor-Slide-/issues) and describe
-what you see. The program’s own notes are in `%LOCALAPPDATA%\Favor Slides\data\log.txt`.
+what you see.
 
 ## From the source code
 
@@ -96,5 +104,5 @@ The first start prepares the PowerPoint converter and needs internet. Then open
 
 To get a newer version, run `git pull`, `npm install` and `npm start` again.
 
-To build the Windows program yourself, on Windows, run `npm run build:exe`. The result is
-`windows-app/out/FavorSlides.exe`.
+To build the Windows app yourself, on Windows, run `npm install` in `windows-app`, then
+`npm run build:desktop` in `app`. The result is `windows-app/out/FavorSlides-Setup.exe`.

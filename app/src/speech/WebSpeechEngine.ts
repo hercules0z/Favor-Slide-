@@ -1,3 +1,4 @@
+import { isDesktop } from '../desktop';
 import type { SpeechEngine, SpeechEvents } from './SpeechEngine';
 
 // The parts of the Web Speech API we use. Chrome still prefixes the name.
@@ -24,7 +25,9 @@ function findRecognition(): RecognitionClass | undefined {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition;
 }
 
-export const isWebSpeechSupported = (): boolean => findRecognition() !== undefined;
+/** The online service belongs to Chrome. The Windows app has the name of it, but no access. */
+export const isWebSpeechSupported = (): boolean =>
+  !isDesktop && findRecognition() !== undefined;
 
 const BLOCKED: Record<string, string> = {
   'not-allowed':

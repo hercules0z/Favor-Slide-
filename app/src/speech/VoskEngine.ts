@@ -1,3 +1,4 @@
+import { isDesktop } from '../desktop';
 import type { SpeechEngine, SpeechEvents } from './SpeechEngine';
 import { loadModel, openRecognizer, SAMPLE_RATE, type Recognizer } from './voskModel';
 
@@ -127,6 +128,9 @@ function loudness(sound: Float32Array): number {
 
 function explain(error: unknown): string {
   const name = error instanceof DOMException ? error.name : '';
+  if (name === 'NotAllowedError' && isDesktop) {
+    return 'Windows blocked the microphone. Open Settings, Privacy & security, Microphone, and allow desktop apps. Then turn it on again.';
+  }
   if (name === 'NotAllowedError') {
     return 'The browser blocked the microphone. Allow it from the icon beside the web address, then turn it on again.';
   }

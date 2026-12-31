@@ -1,0 +1,9 @@
+{
+  "name": "favor-slides-windows",
+  "private": true,
+  "description": "Tools that pack Favor Slides into a Windows app. See ../app/scripts/build-desktop.mjs.",
+  "devDependencies": {
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0"
+  }
+}

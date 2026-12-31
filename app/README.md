@@ -92,11 +92,11 @@ cd ../converter
 .venv\Scripts\python -m unittest  # the PowerPoint converter
 ```
 
-To build and test the Windows program:
+To build and test the Windows app (run `npm install` in `../windows-app` first):
 
 ```
-npm run build:exe
-$env:FAVOR_EXE = '1'; npx playwright test exe
+npm run build:desktop
+$env:FAVOR_DESKTOP = '1'; npx playwright test desktop.spec
 ```
 
 `npm run screenshots` takes the pictures for the guides again.

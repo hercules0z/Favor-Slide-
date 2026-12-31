@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { isDesktop } from './desktop';
 
 type OfflineState = 'saving' | 'ready' | 'failed';
 
@@ -21,8 +22,8 @@ export function holdUpdates(): () => void {
 
 /** Saves the app, with its speech model, so that it opens without internet. */
 export async function saveForOffline(): Promise<void> {
-  // The development server has no service worker file.
-  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
+  // The Windows app is on the laptop already. The development server has no such file.
+  if (isDesktop || !import.meta.env.PROD || !('serviceWorker' in navigator)) return;
   change('saving');
   // The new version asks before it loads this page again.
   navigator.serviceWorker.addEventListener('message', ({ data, ports }) => {

@@ -24,6 +24,9 @@ MAX_BYTES = 100 * 1024 * 1024
 MAX_UNPACKED_BYTES = 1024 * 1024 * 1024
 TIMEOUT_SECONDS = 180
 
+# The latest LibreOffice, so that run.py can stop it with the app.
+converting: subprocess.Popen | None = None
+
 
 def find_libreoffice() -> str | None:
     places = [
@@ -114,7 +117,14 @@ def make_pdf(source: Path, profile: Path) -> bytes:
         "--outdir", str(source.parent),
         str(source),
     ]
-    process = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    global converting
+    # Its own empty input: sharing the one that run.py waits on would block LibreOffice.
+    process = converting = subprocess.Popen(
+        command,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
     try:
         process.wait(TIMEOUT_SECONDS)
     except subprocess.TimeoutExpired:
