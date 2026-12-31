@@ -67,7 +67,8 @@ test('the Windows app works by itself, in its own windows', async () => {
     });
     return app;
   };
-  const ready = { app: 'favor-converter', libreoffice: true };
+  // The laptop for this test has both. PowerPoint makes the slides then.
+  const ready = { app: 'favor-converter', powerpoint: true, libreoffice: true };
 
   // Stands in for GitHub with a newer version.
   const github = createServer(({ url }, response) => {

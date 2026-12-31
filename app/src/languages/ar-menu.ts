@@ -246,8 +246,6 @@ export const menu: Record<string, string> = {
     'لم يستجب PowerPoint. ابحث عن رسالة مفتوحة في PowerPoint.',
   'PowerPoint did not start the show.':
     'لم يبدأ PowerPoint العرض.',
-  'PowerPoint files need LibreOffice, which is free: libreoffice.org. Install it, or save the file as PDF from PowerPoint.':
-    'تحتاج ملفات PowerPoint إلى LibreOffice، وهو مجاني: libreoffice.org. ثبّته، أو احفظ الملف بصيغة PDF من PowerPoint.',
   'PowerPoint is open. Now open your presentation in it. If you see “Protected View”, choose Enable Editing.':
     'برنامج PowerPoint مفتوح. افتح عرضك فيه الآن. إذا رأيت «طريقة العرض المحمية» فاختر «تمكين التحرير».',
   'PowerPoint or PDF. Your file stays on this laptop.':
@@ -422,6 +420,8 @@ export const menu: Record<string, string> = {
     'توقف المؤقت',
   'To open it in Favor Slides on another laptop':
     'لفتحه في Favor Slides على حاسوب آخر',
+  'To open PowerPoint files, this laptop needs PowerPoint, or LibreOffice, which is free: libreoffice.org. You can also upload the slides as PDF.':
+    'لفتح ملفات PowerPoint يحتاج هذا الحاسوب إلى PowerPoint أو إلى LibreOffice، وهو مجاني: libreoffice.org. يمكنك أيضًا رفع الشرائح بصيغة PDF.',
   'To use your voice in this language, download it once ({size} MB). After that it works without internet.':
     'لاستخدام صوتك بالعربية، نزّل {size} ميغابايت مرة واحدة. بعد ذلك يعمل بدون إنترنت.',
   'Train again':

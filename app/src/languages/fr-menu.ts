@@ -246,8 +246,6 @@ export const menu: Record<string, string> = {
     'PowerPoint n’a pas répondu. Cherchez un message ouvert dans PowerPoint.',
   'PowerPoint did not start the show.':
     'PowerPoint n’a pas lancé le diaporama.',
-  'PowerPoint files need LibreOffice, which is free: libreoffice.org. Install it, or save the file as PDF from PowerPoint.':
-    'Les fichiers PowerPoint ont besoin de LibreOffice, qui est gratuit : libreoffice.org. Installez-le, ou enregistrez le fichier en PDF depuis PowerPoint.',
   'PowerPoint is open. Now open your presentation in it. If you see “Protected View”, choose Enable Editing.':
     'PowerPoint est ouvert. Ouvrez-y maintenant votre présentation. Si vous voyez « Mode protégé », choisissez Activer la modification.',
   'PowerPoint or PDF. Your file stays on this laptop.':
@@ -422,6 +420,8 @@ export const menu: Record<string, string> = {
     'Minuteur arrêté',
   'To open it in Favor Slides on another laptop':
     'Pour l’ouvrir dans Favor Slides sur un autre ordinateur',
+  'To open PowerPoint files, this laptop needs PowerPoint, or LibreOffice, which is free: libreoffice.org. You can also upload the slides as PDF.':
+    'Pour ouvrir des fichiers PowerPoint, cet ordinateur a besoin de PowerPoint ou de LibreOffice, qui est gratuit : libreoffice.org. Vous pouvez aussi ajouter les diapositives en PDF.',
   'To use your voice in this language, download it once ({size} MB). After that it works without internet.':
     'Pour utiliser votre voix en français, téléchargez une seule fois {size} Mo. Ensuite, tout marche sans internet.',
   'Train again':

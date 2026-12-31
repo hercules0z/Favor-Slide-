@@ -5,7 +5,8 @@ slide”. This is version 3 of the product specification. It works without inter
 
 ## Run it
 
-You need Chrome, Node.js, Python 3.10 or newer, and LibreOffice (for PowerPoint files).
+You need Chrome, Node.js, Python 3.10 or newer, and PowerPoint or LibreOffice (for
+PowerPoint files). PowerPoint is used first, because the slides then look as they were made.
 
 ```
 npm install
@@ -32,6 +33,12 @@ and the projector waits. By voice, it knows only words in the speech model, so u
 the Find box for unusual names.
 
 Keys: arrows, Space, Page Up / Page Down, Home, End, and B for a black screen.
+
+## PowerPoint files
+
+The converter in `../converter` starts the helper in `../powerpoint-helper`, which opens a copy
+of the file in PowerPoint, without a window, and saves it as PDF. When there is no PowerPoint,
+or it does not answer in 75 seconds, LibreOffice does the work.
 
 ## Languages
 

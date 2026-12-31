@@ -39,11 +39,13 @@ The result must be the same as the SHA-256 on the
 Favor Slides installs itself, then opens in its own window. It also adds an icon to the
 desktop and the Start menu.
 
-### 3. Add LibreOffice, for PowerPoint files
+### 3. PowerPoint files
 
-PDF files work at once. To upload PowerPoint files, install
-[LibreOffice](https://www.libreoffice.org/download/), which is free. Without it, save your
-slides as PDF from PowerPoint and upload that.
+With PowerPoint on the laptop, PowerPoint files work at once. Favor Slides uses it quietly
+to prepare the slides, and leaves your open presentations alone. PDF files always work.
+
+Without PowerPoint, install [LibreOffice](https://www.libreoffice.org/download/), which is
+free, or save your slides as PDF and upload that.
 
 ### 4. Try your voice
 
@@ -87,7 +89,7 @@ and the folder `%LOCALAPPDATA%\Favor Slides`.
 | The voice download did not finish | Check the internet and choose **Download** again |
 | Commands are missed | Move closer to the microphone, then use **Voice check** and **Train my voice** |
 | The projector shows the laptop’s screen | Press **Windows + P** and choose **Extend**, then start the show again |
-| “PowerPoint files need LibreOffice” | Install LibreOffice, or save the slides as PDF |
+| “This laptop needs PowerPoint, or LibreOffice” | Install LibreOffice, or save the slides as PDF |
 | The phone page does not open | Use the same Wi-Fi. If Windows asks about network access for Favor Slides, allow it. Some school Wi-Fi keeps devices apart: use the phone’s hotspot |
 | The phone says the page is not private | This is expected, because the phone talks straight to your laptop. Choose **Advanced**, then continue |
 
@@ -97,7 +99,7 @@ what you see.
 ## From the source code
 
 **You need:** [Git](https://git-scm.com), [Node.js](https://nodejs.org) 22.12 or newer,
-[Python](https://www.python.org) 3.10 or newer, Google Chrome, and LibreOffice for
+[Python](https://www.python.org) 3.10 or newer, Google Chrome, and PowerPoint or LibreOffice for
 PowerPoint files. It was tested on Windows 11. Control of PowerPoint works only on Windows.
 
 ```

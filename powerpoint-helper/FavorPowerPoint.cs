@@ -1,4 +1,5 @@
 // Controls the PowerPoint that is open on this laptop, so animations and videos are kept.
+// With "--pdf <presentation> <pdf>" it only makes a PDF, for the converter, and ends.
 //
 // The app starts this program and talks to it in lines of JSON: requests come in on
 // standard input, answers and changes go out on standard output. It opens no network
@@ -8,6 +9,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -23,8 +25,9 @@ static class FavorPowerPoint
     static string lastState = "";
 
     [STAThread]
-    static void Main()
+    static int Main(string[] args)
     {
+        if (args.Length == 3 && args[0] == "--pdf") return MakePdf(args[1], args[2]);
         var utf8 = new UTF8Encoding(false);
         output = new StreamWriter(Console.OpenStandardOutput(), utf8) { AutoFlush = true };
         var input = new StreamReader(Console.OpenStandardInput(), utf8);
@@ -44,6 +47,87 @@ static class FavorPowerPoint
             if (lines.TryTake(out line, PollMs)) Answer(line);
             ReportState();
         }
+        return 0;
+    }
+
+    /// The presentation must be a copy, because hidden slides are taken out of it.
+    static int MakePdf(string source, string target)
+    {
+        const int Yes = -1, No = 0, Pdf = 32, NoAlerts = 1, NoMacros = 3;
+        // One that closes after the last presentation cannot take another. It needs some seconds.
+        for (int i = 0; i < 40 && FindUnseenPowerPoints().Count > 0; i++) Thread.Sleep(250);
+        DateTime started = DateTime.Now;
+        // The converter holds the other end of our input. It closes when it gives up, or stops.
+        var watcher = new Thread(() =>
+        {
+            Console.OpenStandardInput().ReadByte();
+            // Most often the work is almost done, and then this program ends by itself. Office
+            // may ask about "safe mode" the next time when it is stopped while it starts.
+            Thread.Sleep(15000);
+            // PowerPoint may still be starting, so look more than once.
+            for (int i = 0; i < 20; i++)
+            {
+                foreach (var process in FindUnseenPowerPoints())
+                {
+                    try { if (process.StartTime >= started) process.Kill(); }
+                    catch (Exception) { }
+                }
+                Thread.Sleep(250);
+            }
+            Environment.Exit(2);
+        });
+        watcher.IsBackground = true;
+        watcher.Start();
+
+        dynamic app = null, presentation = null;
+        try
+        {
+            app = Activator.CreateInstance(Type.GetTypeFromProgID("PowerPoint.Application", true));
+            int alerts = Patiently(() => (int)app.DisplayAlerts), security = Patiently(() => (int)app.AutomationSecurity);
+            try
+            {
+                app.DisplayAlerts = NoAlerts;
+                app.AutomationSecurity = NoMacros;
+                presentation = Patiently(() => app.Presentations.Open(Path.GetFullPath(source), Yes, No, No));
+                for (int i = (int)presentation.Slides.Count; i >= 1; i--)
+                    if (IsHidden(presentation, i)) presentation.Slides.Item(i).Delete();
+                Patiently<object>(() => { presentation.SaveAs(Path.GetFullPath(target), Pdf); return null; });
+            }
+            finally
+            {
+                if (presentation != null)
+                {
+                    presentation.Saved = Yes;
+                    presentation.Close();
+                }
+                app.DisplayAlerts = alerts;
+                app.AutomationSecurity = security;
+            }
+            return 0;
+        }
+        catch (Exception error)
+        {
+            Console.Error.WriteLine(error.Message);
+            return 1;
+        }
+        finally
+        {
+            // The user's own PowerPoint has a window. That one stays open.
+            try { if (app != null && (int)app.Presentations.Count == 0 && (int)app.Visible == No) app.Quit(); }
+            catch (Exception) { }
+        }
+    }
+
+    /// PowerPoints without a window, which no user can be working in.
+    static List<Process> FindUnseenPowerPoints()
+    {
+        var unseen = new List<Process>();
+        foreach (var process in Process.GetProcessesByName("POWERPNT"))
+        {
+            try { if (process.MainWindowHandle == IntPtr.Zero) unseen.Add(process); }
+            catch (Exception) { }
+        }
+        return unseen;
     }
 
     static void Answer(string line)

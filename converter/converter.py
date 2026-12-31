@@ -20,9 +20,14 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from pptx import Presentation
 
+if sys.platform == "win32":
+    import winreg
+
 MAX_BYTES = 100 * 1024 * 1024
 MAX_UNPACKED_BYTES = 1024 * 1024 * 1024
 TIMEOUT_SECONDS = 180
+# PowerPoint may be waiting for an answer that nobody sees. LibreOffice gets its turn then.
+POWERPOINT_TIMEOUT_SECONDS = 75
 
 # The latest LibreOffice, so that run.py can stop it with the app.
 converting: subprocess.Popen | None = None
@@ -37,6 +42,18 @@ def find_libreoffice() -> str | None:
         "/Applications/LibreOffice.app/Contents/MacOS/soffice",
     ]
     return next((place for place in places if place and Path(place).exists()), None)
+
+
+def find_powerpoint() -> str | None:
+    """Our helper program, when PowerPoint is on this computer."""
+    helper = os.environ.get("FAVOR_HELPER")
+    if sys.platform != "win32" or not helper or not Path(helper).exists():
+        return None
+    try:
+        winreg.CloseKey(winreg.OpenKey(winreg.HKEY_CLASSES_ROOT, "PowerPoint.Application"))
+    except OSError:
+        return None
+    return helper
 
 
 @asynccontextmanager
@@ -60,18 +77,22 @@ if origins := os.environ.get("FAVOR_ORIGINS"):
 
 @app.get("/api/health")
 def health() -> dict:
-    return {"app": "favor-converter", "libreoffice": find_libreoffice() is not None}
+    return {
+        "app": "favor-converter",
+        "powerpoint": find_powerpoint() is not None,
+        "libreoffice": find_libreoffice() is not None,
+    }
 
 
 @app.post("/api/convert")
 async def convert(file: UploadFile) -> dict:
     if file.size is None or file.size > MAX_BYTES:
         raise HTTPException(413, "The file is larger than 100 MB. Make the pictures smaller first.")
-    if find_libreoffice() is None:
+    if find_powerpoint() is None and find_libreoffice() is None:
         raise HTTPException(
             503,
-            "PowerPoint files need LibreOffice, which is free: libreoffice.org. "
-            "Install it, or save the file as PDF from PowerPoint.",
+            "To open PowerPoint files, this laptop needs PowerPoint, or LibreOffice, which is free: "
+            "libreoffice.org. You can also upload the slides as PDF.",
         )
 
     with tempfile.TemporaryDirectory(prefix="favor-", ignore_cleanup_errors=True) as folder:
@@ -97,7 +118,7 @@ def read_notes(source: Path) -> list[str]:
             if slide.has_notes_slide and slide.notes_slide.notes_text_frame
             else ""
             for slide in slides
-            # LibreOffice leaves hidden slides out, so their notes must go too.
+            # Hidden slides are left out of the PDF, so their notes must go too.
             if slide.element.get("show") not in ("0", "false")
         ]
     except HTTPException:
@@ -109,6 +130,38 @@ def read_notes(source: Path) -> list[str]:
 
 
 def make_pdf(source: Path, profile: Path) -> bytes:
+    """PowerPoint first, because the slides look as they were made. Then LibreOffice."""
+    if pdf := make_pdf_in_powerpoint(source):
+        return pdf
+    if find_libreoffice() is None:
+        raise HTTPException(422, "It could not be converted. Save it as PDF from PowerPoint.")
+    return make_pdf_in_libreoffice(source, profile)
+
+
+def make_pdf_in_powerpoint(source: Path) -> bytes | None:
+    helper = find_powerpoint()
+    if helper is None:
+        return None
+    # LibreOffice may still need the first copy, as it was.
+    copy, result = source.with_name("copy.pptx"), source.with_name("copy.pdf")
+    shutil.copyfile(source, copy)
+    # When the helper's input closes, also because this program stops, it cleans up and ends.
+    process = subprocess.Popen(
+        [helper, "--pdf", str(copy), str(result)],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.DEVNULL,
+        creationflags=subprocess.CREATE_NO_WINDOW,
+    )
+    try:
+        process.wait(POWERPOINT_TIMEOUT_SECONDS)
+    except subprocess.TimeoutExpired:
+        print("PowerPoint did not answer.", file=sys.stderr)
+    process.stdin.close()
+    process.wait()
+    return result.read_bytes() if process.returncode == 0 and result.exists() else None
+
+
+def make_pdf_in_libreoffice(source: Path, profile: Path) -> bytes:
     command = [
         find_libreoffice(),
         f"-env:UserInstallation={profile.as_uri()}",

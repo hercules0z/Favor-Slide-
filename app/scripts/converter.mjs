@@ -2,6 +2,7 @@
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { buildHelper, HELPER } from './powerpoint.mjs';
 
 const folder = fileURLToPath(new URL('../../converter/', import.meta.url));
 // Its own Python packages, so it never disturbs, or depends on, the ones on the computer.
@@ -25,6 +26,8 @@ function run(command, args, input = 'ignore') {
       cwd: existsSync(folder) ? folder : undefined,
       stdio: [input, 'ignore', 'inherit'],
       windowsHide: true,
+      // Lets the converter use PowerPoint, where it is installed.
+      env: { FAVOR_HELPER: HELPER, ...process.env },
     });
     running.on('error', reject);
     running.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`${command}: ${code}`))));
@@ -33,6 +36,8 @@ function run(command, args, input = 'ignore') {
 
 /** Sets the converter up the first time, which needs internet, then runs it. */
 export async function startConverter(port) {
+  // Without the helper, LibreOffice makes the slides.
+  if (process.platform === 'win32') await buildHelper().catch(console.error);
   try {
     if (existsSync(packed)) return await run(packed, [String(port)], 'pipe');
     if (!existsSync(READY)) {

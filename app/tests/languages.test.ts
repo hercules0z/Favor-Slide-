@@ -29,7 +29,7 @@ const INDIRECT = [
   'Open your presentation in PowerPoint first.',
   'The file is larger than 100 MB. Make the pictures smaller first.',
   'The file is too large when unpacked.',
-  'PowerPoint files need LibreOffice, which is free: libreoffice.org. Install it, or save the file as PDF from PowerPoint.',
+  'To open PowerPoint files, this laptop needs PowerPoint, or LibreOffice, which is free: libreoffice.org. You can also upload the slides as PDF.',
   'It could not be read. It may be damaged or have a password.',
   'It took too long to convert. Save it as PDF from PowerPoint.',
   'It could not be converted. Save it as PDF from PowerPoint.',

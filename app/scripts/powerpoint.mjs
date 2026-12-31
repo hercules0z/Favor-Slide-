@@ -12,7 +12,7 @@ import { openEvents, readJson, sendJson } from './http.mjs';
 
 const folder = fileURLToPath(new URL('../../powerpoint-helper/', import.meta.url));
 const SOURCE = path.join(folder, 'FavorPowerPoint.cs');
-const PROGRAM = path.join(folder, 'bin', 'FavorPowerPoint.exe');
+export const HELPER = path.join(folder, 'bin', 'FavorPowerPoint.exe');
 /** Part of every Windows 10 and 11. */
 const COMPILER = path.join(
   process.env.WINDIR ?? 'C:\\Windows', 'Microsoft.NET', 'Framework64', 'v4.0.30319', 'csc.exe',
@@ -24,10 +24,10 @@ const COMMANDS = ['next', 'back', 'first', 'last', 'goto', 'black', 'resume'];
 export async function buildHelper() {
   // The Windows app brings only the finished helper.
   if (!existsSync(SOURCE)) return;
-  if (existsSync(PROGRAM) && statSync(PROGRAM).mtimeMs > statSync(SOURCE).mtimeMs) return;
-  await mkdir(path.dirname(PROGRAM), { recursive: true });
+  if (existsSync(HELPER) && statSync(HELPER).mtimeMs > statSync(SOURCE).mtimeMs) return;
+  await mkdir(path.dirname(HELPER), { recursive: true });
   await promisify(execFile)(COMPILER, [
-    '/nologo', '/optimize', '/target:exe', `/out:${PROGRAM}`,
+    '/nologo', '/optimize', '/target:exe', `/out:${HELPER}`,
     '/reference:Microsoft.CSharp.dll', '/reference:System.Web.Extensions.dll', SOURCE,
   ]);
 }
@@ -42,7 +42,7 @@ export function createPowerPoint() {
 
   async function start() {
     await buildHelper();
-    const child = spawn(PROGRAM, [], { stdio: ['pipe', 'pipe', 'inherit'], windowsHide: true });
+    const child = spawn(HELPER, [], { stdio: ['pipe', 'pipe', 'inherit'], windowsHide: true });
     child.on('exit', () => {
       if (helper !== child) return;
       helper = starting = state = null;
