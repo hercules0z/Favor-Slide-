@@ -404,6 +404,12 @@ main.home .powerpoint-offer { margin-top: 0; max-width: 760px; }
 }
 .panel p { font-size: 15px; color: #cbd6ec; }
 .panel p[role='alert'] { color: #ffd9c9; font-weight: 600; }
+.camera ul { display: grid; gap: 4px; font-size: 15px; color: #cbd6ec; }
+/* As in a mirror, so the presenter's right hand is on the right. */
+.camera video { width: 100%; border: 3px solid transparent; border-radius: 10px; transform: scaleX(-1); }
+.camera video[data-ready] { border-color: var(--yellow); }
+.panel .camera-state { color: #fff; font-weight: 600; }
+.panel .camera-state[data-ready] { color: var(--yellow); }
 .mic-state { display: flex; align-items: center; gap: 16px; color: #6b7da5; }
 .mic-state[data-state='listening'] { color: var(--yellow); }
 .mic-state h2 { font-size: 18px; font-weight: 700; color: #fff; }

@@ -4,6 +4,8 @@ export const menu: Record<string, string> = {
     '1 diapositiva, {from}',
   'Already on slide {n}':
     'Ya está en la diapositiva {n}',
+  'Another app may be using the camera. Close it, then turn it on again.':
+    'Quizás otra aplicación esté usando la cámara. Ciérrela y vuelva a activar la cámara.',
   'Another app may be using the microphone. Close it, then turn this on again.':
     'Puede que otra aplicación esté usando el micrófono. Ciérrela y vuelva a activarlo.',
   'Back':
@@ -22,6 +24,8 @@ export const menu: Record<string, string> = {
     'Pantalla negra',
   'Browser’s online service':
     'Servicio en línea del navegador',
+  'Camera is on. Hold up an open hand.':
+    'La cámara está activada. Levante una mano abierta.',
   'Careful: fewer mistakes, a little slower':
     'Cuidadoso: menos errores, un poco más lento',
   'Check':
@@ -40,6 +44,8 @@ export const menu: Record<string, string> = {
     'Claro',
   'Close':
     'Cerrar',
+  'Closed fist: black screen, or back to the slide':
+    'Puño cerrado: pantalla negra, o volver a la diapositiva',
   'Code that opens the phone page':
     'Código que abre la página del teléfono',
   'Connect a phone':
@@ -124,10 +130,18 @@ export const menu: Record<string, string> = {
     'Ir a mis diapositivas',
   'Go to slide {n}':
     'Ir a la diapositiva {n}',
+  'Hand sign':
+    'Seña con la mano',
+  'Hand signs (trial)':
+    'Señas con la mano (prueba)',
+  'Hand signs could not start. Use your voice or the buttons.':
+    'Las señas con la mano no pudieron iniciarse. Use su voz o los botones.',
   'Heard':
     'Oído',
   'Heard. Say it once more.':
     'Oído. Dígalo una vez más.',
+  'Hold up an open hand for one second. Then:':
+    'Levante una mano abierta durante un segundo. Después:',
   'How easily Favor reacts':
     'Con qué facilidad reacciona Favor',
   'How to update':
@@ -184,12 +198,16 @@ export const menu: Record<string, string> = {
     'Botón Siguiente',
   'Next slide':
     'Diapositiva siguiente',
+  'No camera was found. Plug one in, then turn it on again.':
+    'No se encontró ninguna cámara. Conecte una y vuelva a activarla.',
   'No command heard':
     'No se oyó ningún comando',
   'No microphone was found. Plug one in, then turn it on again.':
     'No se encontró ningún micrófono. Conecte uno y vuelva a activarlo.',
   'No notes for this slide':
     'No hay notas para esta diapositiva',
+  'No sign seen':
+    'No se vio ninguna seña',
   'No slide about “{topic}”':
     'Ninguna diapositiva sobre «{topic}»',
   'Normal':
@@ -216,6 +234,10 @@ export const menu: Record<string, string> = {
     'Un momento…',
   'Online, {place} accent':
     'En línea, acento: {place}',
+  'Open hand':
+    'Mano abierta',
+  'Open hand seen. Now make a sign.':
+    'Mano abierta vista. Ahora haga una seña.',
   'Open projector window':
     'Abrir la ventana del proyector',
   'Open your presentation in PowerPoint first.':
@@ -234,6 +256,8 @@ export const menu: Record<string, string> = {
     'Pausar',
   'Phone':
     'Teléfono',
+  'Pictures stay on this laptop and are never saved.':
+    'Las imágenes se quedan en este portátil y nunca se guardan.',
   'Playing your voice back to Favor, to check what it learned':
     'Favor vuelve a escuchar su voz para comprobar lo que aprendió',
   'Point its camera at this code and open the link.':
@@ -346,6 +370,10 @@ export const menu: Record<string, string> = {
     'Eso sonó como un comando anterior. Diga este, por favor.',
   'That was hard to hear. Say the whole phrase together, or skip it.':
     'Fue difícil de oír. Diga toda la frase seguida, o sáltela.',
+  'The camera is blocked. Allow it for Favor Slides, then turn it on again.':
+    'La cámara está bloqueada. Permítala para Favor Slides y vuelva a activarla.',
+  'The camera stopped. Turn it on again.':
+    'La cámara se detuvo. Actívela de nuevo.',
   'The PowerPoint converter cannot be reached. Save the file as PDF from PowerPoint and upload that, or try again later.':
     'No se puede acceder al convertidor de PowerPoint. Guarde el archivo como PDF desde PowerPoint y súbalo, o inténtelo más tarde.',
   'The audience sees a black screen.':
@@ -414,6 +442,10 @@ export const menu: Record<string, string> = {
     'Este portátil no está en ninguna red Wi-Fi. Conéctese a una, o active la zona Wi-Fi de su teléfono y conéctese a ella.',
   'This phone is not connected':
     'Este teléfono no está conectado',
+  'Thumb down: go back':
+    'Pulgar abajo: atrás',
+  'Thumb up: next slide':
+    'Pulgar arriba: siguiente diapositiva',
   'Time is up':
     'Se acabó el tiempo',
   'Timer stopped':
@@ -430,8 +462,12 @@ export const menu: Record<string, string> = {
     'Entrenar mi voz',
   'Try {n}':
     'Intento {n}',
+  'Turn off camera':
+    'Desactivar la cámara',
   'Turn off microphone':
     'Apagar el micrófono',
+  'Turn on camera':
+    'Activar la cámara',
   'Turn on microphone':
     'Activar el micrófono',
   'Upload a presentation first. Then it will show here.':
@@ -458,6 +494,8 @@ export const menu: Record<string, string> = {
     'En espera',
   'Waiting for a command':
     'Esperando un comando',
+  'Waiting for a sign':
+    'Esperando una seña',
   'Waiting for the presenter’s laptop':
     'Esperando el portátil del presentador',
   'What Favor hears will show here':
@@ -478,6 +516,8 @@ export const menu: Record<string, string> = {
     'Funciona sin internet',
   'You are ready':
     'Todo listo',
+  'Your camera':
+    'Su cámara',
   'Your notes':
     'Sus notas',
   'Your phone is connected. Use it as a remote, or turn on its microphone there.':

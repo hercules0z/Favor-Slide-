@@ -57,12 +57,11 @@ async function start() {
 
 const isOurs = (url) => URL.canParse(url) && new URL(url).origin === ADDRESS;
 
-/** Only the app itself may use the microphone, and nothing may use the camera or the location. */
+/** Only the app itself may use the microphone and the camera, and nothing may use the location. */
 function allowOnlyWhatIsNeeded() {
   const allowed = ['media', 'fullscreen', 'screen-wake-lock'];
   session.defaultSession.setPermissionRequestHandler((_contents, permission, answer, details) => {
-    const wantsCamera = details.mediaTypes?.includes('video');
-    answer(allowed.includes(permission) && !wantsCamera && isOurs(details.requestingUrl));
+    answer(allowed.includes(permission) && isOurs(details.requestingUrl));
   });
   session.defaultSession.setPermissionCheckHandler(
     (_contents, permission, origin) => allowed.includes(permission) && isOurs(origin),

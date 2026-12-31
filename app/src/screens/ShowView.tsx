@@ -10,8 +10,10 @@ import { usePhone } from '../phone/usePhone';
 import { changeSettings, useSettings } from '../settings';
 import { commandForKey, isKeyTaken } from '../show/keys';
 import { formatTime, useTimer } from '../show/useTimer';
+import { useGestures } from '../show/useGestures';
 import { useVoice } from '../show/useVoice';
 import { UNKNOWN } from '../speech/grammar';
+import { CameraPanel } from './CameraPanel';
 import { Countdown } from './Countdown';
 import { MicPanel } from './MicPanel';
 import { PhonePanel } from './PhonePanel';
@@ -151,6 +153,13 @@ export function ShowView(props: Props) {
     { topicWords, phoneSound: phone.sound },
   );
 
+  const camera = useGestures({
+    onReady: () => say({ said: t('Open hand'), did: t('Waiting for a sign'), acted: false }),
+    onExpired: () => say({ said: t('Open hand'), did: t('No sign seen'), acted: false }),
+    onSign: (sign) =>
+      run({ type: sign === 'black' && control.getShowing().black ? 'resume' : sign }, t('Hand sign'), false),
+  });
+
   // Turning the phone's microphone on is the presenter's yes to listening.
   const { start: startVoice } = voice;
   useEffect(() => {
@@ -184,6 +193,7 @@ export function ShowView(props: Props) {
 
   const end = () => {
     voice.stop();
+    camera.stop();
     phone.close();
     onEnd();
   };
@@ -304,6 +314,8 @@ export function ShowView(props: Props) {
             onStart={voice.start}
             onStop={voice.stop}
           />
+
+          <CameraPanel status={camera.status} onStart={camera.start} onStop={camera.stop} />
 
           {props.children}
 

@@ -70,6 +70,19 @@ engine writes when you speak, and then plays your tries again to check that this
 Only those words are kept, never the sound. Training belongs to one laptop and one wake
 phrase, and works only with listening on the laptop.
 
+## Hand signs (trial)
+
+In a show, choose **Turn on camera**. Hold up an open hand for one second, then show a thumb
+up (next), a thumb down (back) or a closed fist (black screen, or back to the slide). Like
+“Hey Favor”, the open hand keeps normal movements from changing the slides.
+
+MediaPipe reads the signs on the laptop (`public/gestures/worker.js`), and
+`src/core/gestureReader.ts` has the rules. Pictures are never saved or sent. MediaPipe itself
+would send usage reports to Google. `scripts/copy-gesture-assets.mjs` takes that out, and
+stops the build if a new version does it in another way.
+
+It was tested with pictures of hands and tried by one presenter. Try it in your room first.
+
 ## Use a phone
 
 In a show, choose **Connect a phone** and point the phone’s camera at the code. The
@@ -165,6 +178,7 @@ has no sign-in and no rate limit.
 | `src/show` | Projector link, keyboard, timer and microphone wiring |
 | `src/phone` | The phone page, and the laptop’s side of the phone link |
 | `src/screens` | Home, Voice check, Presenter and Projector screens |
+| `public/gestures` | Reads hand signs. Model: MediaPipe gesture recognizer, Apache 2.0, from Google |
 | `public/vosk` | Speech model: vosk-model-small-en-us-0.15, Apache 2.0, from alphacephei.com |
 | `scripts` | The local server: phone link, PowerPoint link, start and test commands |
 | `../powerpoint-helper` | Windows program that controls PowerPoint |

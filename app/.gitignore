@@ -1,6 +1,7 @@
 node_modules
 dist
 public/pdfjs
+public/gestures/vision*
 test-results
 playwright-report
 .phone-link

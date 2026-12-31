@@ -73,6 +73,8 @@ async function serveFile(name, response) {
     'Content-Type': TYPES[path.extname(file)] ?? 'application/octet-stream',
     'Content-Length': info.size,
     'Cache-Control': 'no-cache',
+    // The program that sees the camera pictures cannot reach any other computer.
+    ...(name === 'gestures/worker.js' && { 'Content-Security-Policy': "connect-src 'self'" }),
   });
   createReadStream(file).pipe(response);
 }

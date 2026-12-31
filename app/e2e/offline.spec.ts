@@ -50,6 +50,13 @@ test('with the server gone, the app opens, hears a real voice and moves the slid
     await expect(page.getByRole('status')).toContainText('Moved to slide 2', { timeout: 20_000 });
     await expect(page.getByRole('status')).toContainText('hey favor next');
     await expect(projector.locator('canvas[data-slide="2"]')).toBeVisible();
+
+    // Watching for hand signs also works without the server, and does not stop the listening.
+    await page.getByRole('button', { name: 'Turn on camera' }).click();
+    await expect(page.getByText('Camera is on. Hold up an open hand.')).toBeVisible({ timeout: 30_000 });
+    const slide = async () => Number(/\d+/.exec(await page.locator('.moves h2').innerText())![0]);
+    const before = await slide();
+    if (before < 6) await expect.poll(slide, { timeout: 30_000 }).toBeGreaterThan(before);
   } finally {
     server.kill();
   }

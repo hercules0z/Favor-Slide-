@@ -4,6 +4,8 @@ export const menu: Record<string, string> = {
     'شريحة واحدة، {from}',
   'Already on slide {n}':
     'أنت بالفعل على الشريحة {n}',
+  'Another app may be using the camera. Close it, then turn it on again.':
+    'قد يستخدم تطبيق آخر الكاميرا. أغلقه، ثم شغّل الكاميرا من جديد.',
   'Another app may be using the microphone. Close it, then turn this on again.':
     'ربما يستخدم تطبيق آخر الميكروفون. أغلقه، ثم شغّل الميكروفون من جديد.',
   'Back':
@@ -22,6 +24,8 @@ export const menu: Record<string, string> = {
     'شاشة سوداء',
   'Browser’s online service':
     'خدمة المتصفح عبر الإنترنت',
+  'Camera is on. Hold up an open hand.':
+    'الكاميرا تعمل. ارفع يدًا مفتوحة.',
   'Careful: fewer mistakes, a little slower':
     'حذر: أخطاء أقل، وأبطأ قليلًا',
   'Check':
@@ -40,6 +44,8 @@ export const menu: Record<string, string> = {
     'واضح',
   'Close':
     'إغلاق',
+  'Closed fist: black screen, or back to the slide':
+    'قبضة مغلقة: شاشة سوداء، أو العودة إلى الشريحة',
   'Code that opens the phone page':
     'رمز يفتح صفحة الهاتف',
   'Connect a phone':
@@ -124,10 +130,18 @@ export const menu: Record<string, string> = {
     'اذهب إلى شرائحي',
   'Go to slide {n}':
     'اذهب إلى الشريحة {n}',
+  'Hand sign':
+    'إشارة يد',
+  'Hand signs (trial)':
+    'إشارات اليد (تجربة)',
+  'Hand signs could not start. Use your voice or the buttons.':
+    'تعذّر تشغيل إشارات اليد. استخدم صوتك أو الأزرار.',
   'Heard':
     'سُمع',
   'Heard. Say it once more.':
     'سُمع. قلها مرة أخرى.',
+  'Hold up an open hand for one second. Then:':
+    'ارفع يدًا مفتوحة لمدة ثانية واحدة. ثم:',
   'How easily Favor reacts':
     'سهولة استجابة Favor',
   'How to update':
@@ -184,12 +198,16 @@ export const menu: Record<string, string> = {
     'زر التالي',
   'Next slide':
     'الشريحة التالية',
+  'No camera was found. Plug one in, then turn it on again.':
+    'لم يُعثر على كاميرا. وصّل واحدة، ثم شغّلها من جديد.',
   'No command heard':
     'لم يُسمع أي أمر',
   'No microphone was found. Plug one in, then turn it on again.':
     'لم يُعثر على ميكروفون. وصّل واحدًا، ثم شغّله من جديد.',
   'No notes for this slide':
     'لا توجد ملاحظات لهذه الشريحة',
+  'No sign seen':
+    'لم تُرَ أي إشارة',
   'No slide about “{topic}”':
     'لا توجد شريحة عن «{topic}»',
   'Normal':
@@ -216,6 +234,10 @@ export const menu: Record<string, string> = {
     'لحظة من فضلك…',
   'Online, {place} accent':
     'عبر الإنترنت، لهجة: {place}',
+  'Open hand':
+    'يد مفتوحة',
+  'Open hand seen. Now make a sign.':
+    'شوهدت يد مفتوحة. اصنع إشارة الآن.',
   'Open projector window':
     'افتح نافذة جهاز العرض',
   'Open your presentation in PowerPoint first.':
@@ -234,6 +256,8 @@ export const menu: Record<string, string> = {
     'إيقاف المؤقت',
   'Phone':
     'الهاتف',
+  'Pictures stay on this laptop and are never saved.':
+    'تبقى الصور على هذا الحاسوب ولا تُحفظ أبدًا.',
   'Playing your voice back to Favor, to check what it learned':
     'يعيد Favor الاستماع إلى صوتك ليتحقق مما تعلمه',
   'Point its camera at this code and open the link.':
@@ -346,6 +370,10 @@ export const menu: Record<string, string> = {
     'بدا ذلك مثل أمر سابق. قل هذا الأمر من فضلك.',
   'That was hard to hear. Say the whole phrase together, or skip it.':
     'كان من الصعب سماع ذلك. قل العبارة كلها دون توقف، أو تخطَّها.',
+  'The camera is blocked. Allow it for Favor Slides, then turn it on again.':
+    'الكاميرا محظورة. اسمح بها لـ Favor Slides، ثم شغّلها من جديد.',
+  'The camera stopped. Turn it on again.':
+    'توقفت الكاميرا. شغّلها من جديد.',
   'The PowerPoint converter cannot be reached. Save the file as PDF from PowerPoint and upload that, or try again later.':
     'تعذر الوصول إلى محوّل PowerPoint. احفظ الملف بصيغة PDF من PowerPoint وارفعه، أو حاول لاحقًا.',
   'The audience sees a black screen.':
@@ -414,6 +442,10 @@ export const menu: Record<string, string> = {
     'هذا الحاسوب غير متصل بشبكة Wi-Fi. اتصل بشبكة، أو شغّل نقطة اتصال هاتفك واتصل بها.',
   'This phone is not connected':
     'هذا الهاتف غير متصل',
+  'Thumb down: go back':
+    'إبهام لأسفل: رجوع',
+  'Thumb up: next slide':
+    'إبهام لأعلى: الشريحة التالية',
   'Time is up':
     'انتهى الوقت',
   'Timer stopped':
@@ -430,8 +462,12 @@ export const menu: Record<string, string> = {
     'تدريب صوتي',
   'Try {n}':
     'المحاولة {n}',
+  'Turn off camera':
+    'إيقاف الكاميرا',
   'Turn off microphone':
     'إيقاف الميكروفون',
+  'Turn on camera':
+    'تشغيل الكاميرا',
   'Turn on microphone':
     'تشغيل الميكروفون',
   'Upload a presentation first. Then it will show here.':
@@ -458,6 +494,8 @@ export const menu: Record<string, string> = {
     'في الانتظار',
   'Waiting for a command':
     'في انتظار أمر',
+  'Waiting for a sign':
+    'في انتظار إشارة',
   'Waiting for the presenter’s laptop':
     'في انتظار حاسوب المقدّم',
   'What Favor hears will show here':
@@ -478,6 +516,8 @@ export const menu: Record<string, string> = {
     'يعمل بدون إنترنت',
   'You are ready':
     'أنت جاهز',
+  'Your camera':
+    'الكاميرا الخاصة بك',
   'Your notes':
     'ملاحظاتك',
   'Your phone is connected. Use it as a remote, or turn on its microphone there.':

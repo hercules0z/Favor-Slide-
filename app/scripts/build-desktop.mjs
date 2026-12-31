@@ -74,6 +74,8 @@ writeFileSync(path.join(licenses, 'READ ME.txt'), [
   '- Python: https://docs.python.org/3/license.html',
   '- Speech model vosk-model-small-en-us-0.15, Apache License 2.0: https://alphacephei.com/vosk/models',
   '  Voices for other languages are downloaded only when you choose them, from the same makers.',
+  '- MediaPipe Tasks Vision and its gesture model, by Google, Apache License 2.0. Our copy is',
+  '  changed: it does not send usage reports to Google.',
   '- The packages whose license files are in this folder.',
   '',
 ].join('\r\n'));

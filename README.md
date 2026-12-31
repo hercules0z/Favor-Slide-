@@ -18,6 +18,8 @@ See the **[installation guide](INSTALL.md)** for the first start, updates and he
 - **Works without internet.** Listening happens on the laptop, and sound is never saved
 - **Train my voice**, for when Favor mishears you
 - **Tells you about updates**, and leaves the choice to you
+- **Hand signs (trial):** move the slides with your hand in front of the laptop’s camera.
+  Pictures stay on the laptop and are never saved
 - **Your phone** as a wireless microphone and remote
 - **PowerPoint control** on Windows, so animations and videos are kept
 - **Speaker notes and the next slide** on your laptop, clean slides on the projector

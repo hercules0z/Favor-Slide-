@@ -86,6 +86,7 @@ and the folder `%LOCALAPPDATA%\Favor Slides`.
 | --- | --- |
 | “Favor Slides could not start” and a port | Another program uses that port. Restart the laptop and open Favor Slides first |
 | The microphone is blocked | In Windows, open **Settings**, **Privacy & security**, **Microphone**, and allow desktop apps |
+| The camera is blocked | In Windows, open **Settings**, **Privacy & security**, **Camera**, and allow desktop apps |
 | The voice download did not finish | Check the internet and choose **Download** again |
 | Commands are missed | Move closer to the microphone, then use **Voice check** and **Train my voice** |
 | The projector shows the laptop’s screen | Press **Windows + P** and choose **Extend**, then start the show again |
