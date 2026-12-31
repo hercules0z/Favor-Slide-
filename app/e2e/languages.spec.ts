@@ -142,7 +142,8 @@ test.describe('the French voice', () => {
 
     const banner = page.getByRole('region', { name: 'Commandes vocales' });
     await banner.getByRole('button', { name: 'Télécharger' }).click();
-    await expect(banner.getByRole('alert')).toContainText('n’est pas allé au bout');
+    // The program tries each part a few times before it gives up.
+    await expect(banner.getByRole('alert')).toContainText('n’est pas allé au bout', { timeout: 20_000 });
     isBroken = false;
     await banner.getByRole('button', { name: 'Télécharger' }).click();
     await expect(banner).toBeHidden({ timeout: 30_000 });
