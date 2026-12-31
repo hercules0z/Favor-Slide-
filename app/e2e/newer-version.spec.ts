@@ -68,7 +68,7 @@ test('without internet nothing shows, until the internet comes back', async ({ p
   isOnline = false;
   const news = page.waitForResponse('**/updates');
   await page.goto(APP);
-  expect(await (await news).json()).toEqual({ update: null });
+  expect(await (await news).json()).toMatchObject({ update: null, failed: true });
   await expect(page.locator('.update-notice')).toBeHidden();
 
   await context.setOffline(true);
@@ -76,6 +76,54 @@ test('without internet nothing shows, until the internet comes back', async ({ p
   await context.setOffline(false);
   await expect(page.locator('.update-notice')).toBeVisible();
 });
+
+test('the presenter can look for a newer version', async ({ page }) => {
+  version = '0.0.1';
+  await page.goto(APP);
+  const line = page.locator('footer.version');
+  const button = line.getByRole('button', { name: 'Check for updates' });
+  await button.click();
+  await expect(line).toContainText('You have the newest version.');
+  isOnline = false;
+  await button.click();
+  await expect(line).toContainText('Could not check.');
+
+  // Asking again also brings back a version that was put off.
+  isOnline = true;
+  version = '9.8.7';
+  await button.click();
+  const notice = page.locator('.update-notice');
+  await notice.getByRole('button', { name: 'Not now' }).click();
+  await expect(notice).toBeHidden();
+  await button.click();
+  await expect(notice).toBeVisible();
+});
+
+for (const language of ['en', 'fr', 'es', 'de', 'ar']) {
+  test(`every step of an update fits, in ${language}`, async ({ browser }) => {
+    const context = await browser.newContext({ userAgent: 'Chrome Electron/45', viewport: { width: 1280, height: 860 }, serviceWorkers: 'block' });
+    const page = await context.newPage();
+    await page.addInitScript((id) => {
+      localStorage['favor-slides-settings'] = JSON.stringify({ language: id });
+    }, language);
+    let progress: object = { state: 'idle' };
+    const update = { version: '9.8.7', size: 190e6, installer: INSTALLER, guide: INSTALLER, parts: 3.4e6 };
+    await page.route('**/updates', (route) => route.fulfill({ json: { current: '0.9.0', update } }));
+    await page.route('**/updates/*', (route) => route.fulfill({ json: progress }));
+    const steps = { offer: progress, collecting: { state: 'collecting', done: 1e6, size: 3.4e6 }, ready: { state: 'ready' }, failed: { state: 'failed' } };
+    for (const [name, step] of Object.entries(steps)) {
+      progress = step;
+      await page.goto(APP);
+      await expect(page.locator('.update-notice')).toBeVisible();
+      for (const width of [1280, 420]) {
+        await page.setViewportSize({ width, height: 860 });
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      }
+      await page.locator('.update-notice').screenshot({ path: `test-results/step-${language}-${name}.png` });
+    }
+    await context.close();
+  });
+}
 
 test('the notice never shows during a show', async ({ page }) => {
   await page.addInitScript(() => {

@@ -10,7 +10,7 @@ import { Home } from './screens/Home';
 import { PowerPointShow } from './screens/PowerPointShow';
 import { Presenter } from './screens/Presenter';
 import { Projector } from './screens/Projector';
-import { UpdateNotice } from './screens/UpdateNotice';
+import { UpdateNotice, VersionLine } from './screens/UpdateNotice';
 import { VoiceDownload } from './screens/VoiceDownload';
 import { VoiceCheck } from './screens/VoiceCheck';
 import { VoiceTraining } from './screens/VoiceTraining';
@@ -25,7 +25,7 @@ function App() {
   const [deck, setDeck] = useState<SavedDeck | null>(null);
   const [decks, setDecks] = useState<SavedDeck[] | null>(null);
   const [isUnreadable, setIsUnreadable] = useState(false);
-  const { update, hide } = useUpdate();
+  const updates = useUpdate();
 
   useEffect(() => {
     listDecks().then(
@@ -59,7 +59,7 @@ function App() {
   return (
     <div className="app">
       <AppHeader current={screen} onChoose={openTab} />
-      {update && <UpdateNotice update={update} onHide={hide} />}
+      <UpdateNotice {...updates} />
       <VoiceDownload language={language} />
       {screen === 'slides' && (
         <Home
@@ -70,6 +70,7 @@ function App() {
           onPresent={present}
         />
       )}
+      {screen === 'slides' && <VersionLine {...updates} />}
       {screen === 'check' && (
         <VoiceCheck
           key={language}

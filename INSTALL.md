@@ -64,11 +64,13 @@ download.
 
 - **Open it:** use the Favor Slides icon on the desktop or in the Start menu.
 - **Close it:** close the window.
-- **Update:** Favor Slides shows a blue bar when a newer version is ready. Choose
-  **Download**, close Favor Slides, then open the file. Your presentations stay. **Not now**
-  hides the bar for a week. Versions before 0.6.0 have no blue bar, so download
+- **Update:** a blue bar shows when a newer version is ready. Choose **Update now**, then
+  **Restart now**. Only the changed files are collected, usually a few MB. You can also choose
+  **Check for updates** at the end of the first page. If the bar says **Download**, that version
+  needs the full installer: download it, close Favor Slides, then open the file. Your
+  presentations stay. **Not now** hides the bar for a week. Versions before 0.9.0 need
   [the newest installer](https://github.com/hercules0z/Favor-Slide-/releases/latest/download/FavorSlides-Setup.exe)
-  once yourself.
+  once.
 - **Remove:** in Windows, open **Settings**, **Apps**, **Installed apps**, and uninstall
   Favor Slides. Your presentations stay in `%APPDATA%\Favor Slides`, in case you install it
   again. Delete that folder to remove them too.

@@ -62,6 +62,17 @@ itself. Set `FAVOR_UPDATES` to `off` to turn the check off.
 For a new version, raise `version` in `package.json`, build the installer, and publish it as
 `FavorSlides-Setup.exe` in a release named `v` and the version, marked as the latest.
 
+The Windows app can update itself. A release has two more files, which the build makes: a list
+of all program files with their checksums (`FavorSlides-Files.json`), and their contents
+(`FavorSlides-Files.bin`). The app collects only the parts that are different
+(`scripts/program-files.mjs`) and puts the new version in its own folder, beside the old one.
+`windows-app/boot.mjs` starts the newest version, and goes back when it cannot start.
+
+Upload both files with every release. Without them, or when Electron or `boot.mjs` changed, the
+app offers the installer. After a change to `boot.mjs`, raise `BOOT` in `program-files.mjs`.
+The files are as safe as the GitHub account that publishes them: they have no signature of
+their own. Test updates with `desktop-update.spec.ts`.
+
 ## Train my voice
 
 If Favor mishears you, open **Train my voice** and say each command two or three times.

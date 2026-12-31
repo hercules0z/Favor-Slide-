@@ -30,6 +30,8 @@ export const menu: Record<string, string> = {
     'التحقق',
   'Check again':
     'تحقق مرة أخرى',
+  'Check for updates':
+    'البحث عن تحديثات',
   'Check the slides':
     'راجع الشرائح',
   'Check your microphone, then train again.':
@@ -56,6 +58,8 @@ export const menu: Record<string, string> = {
     'جارٍ الاتصال…',
   'Connection lost. Trying again…':
     'انقطع الاتصال. تجري المحاولة من جديد…',
+  'Could not check. Is this laptop connected to the internet?':
+    'تعذّر التحقق. هل هذا الحاسوب متصل بالإنترنت؟',
   'Countdown':
     'العد التنازلي',
   'Current slide':
@@ -102,6 +106,10 @@ export const menu: Record<string, string> = {
     'يحتفظ Favor بالكلمات التي تعلمها فقط، ولا يحتفظ بتسجيلاتك أبدًا. يعمل التدريب مع الاستماع على هذا الحاسوب، لعبارة «{wake}». إذا غيّرت هذه العبارة فأعد التدريب.',
   'Favor knows your voice better':
     'أصبح Favor يعرف صوتك أفضل',
+  'Favor Slides {version}':
+    'Favor Slides {version}',
+  'Favor Slides {version} is ready ({size} MB). Your presentations stay.':
+    'الإصدار {version} من Favor Slides جاهز ({size} ميغابايت). تبقى عروضك محفوظة.',
   'Favor Slides {version} is ready. Download it ({size} MB), close Favor Slides, then open the file. Your presentations stay.':
     'الإصدار {version} من Favor Slides جاهز. نزّله ({size} ميغابايت)، ثم أغلق Favor Slides وافتح الملف. ستبقى عروضك محفوظة.',
   'Favor Slides {version} is ready. Your presentations stay.':
@@ -312,6 +320,8 @@ export const menu: Record<string, string> = {
     'حذف {name}',
   'Remove “{name}” from this laptop? Your original file is not touched.':
     'هل تريد حذف «{name}» من هذا الحاسوب؟ لن يتأثر ملفك الأصلي.',
+  'Restart now':
+    'إعادة التشغيل الآن',
   'Resume':
     'متابعة',
   'Save to a file':
@@ -426,6 +436,10 @@ export const menu: Record<string, string> = {
     'تعذر الوصول إلى خدمة الصوت. تجري المحاولة من جديد. استخدم الأزرار الآن.',
   'The training is finished':
     'انتهى التدريب',
+  'The update did not finish. Nothing has changed. Check your internet, then try again.':
+    'لم يكتمل التحديث. لم يتغير شيء. تحقق من الإنترنت، ثم حاول مرة أخرى.',
+  'The update is ready. Restart now, or it starts the next time you open Favor Slides.':
+    'التحديث جاهز. أعد التشغيل الآن، أو سيبدأ في المرة القادمة التي تفتح فيها Favor Slides.',
   'The voice check is finished':
     'انتهى اختبار الصوت',
   'There is no slide {n}':
@@ -466,6 +480,8 @@ export const menu: Record<string, string> = {
     'أعد التدريب',
   'Train my voice':
     'تدريب صوتي',
+  'Try again':
+    'حاول مرة أخرى',
   'Try {n}':
     'المحاولة {n}',
   'Turn off camera':
@@ -476,6 +492,12 @@ export const menu: Record<string, string> = {
     'تشغيل الكاميرا',
   'Turn on microphone':
     'تشغيل الميكروفون',
+  'Update':
+    'تحديث',
+  'Update now':
+    'التحديث الآن',
+  'Updating: {done} of {size} MB. You can keep working.':
+    'جارٍ التحديث: {done} من {size} ميغابايت. يمكنك مواصلة العمل.',
   'Upload a presentation first. Then it will show here.':
     'ارفع عرضًا أولًا، وسيظهر هنا.',
   'Upload your slides. Then just talk.':
@@ -522,6 +544,8 @@ export const menu: Record<string, string> = {
     'يعمل بدون إنترنت',
   'You are ready':
     'أنت جاهز',
+  'You have the newest version.':
+    'لديك أحدث إصدار.',
   'Your camera':
     'الكاميرا الخاصة بك',
   'Your notes':

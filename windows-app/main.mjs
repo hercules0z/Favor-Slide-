@@ -1,5 +1,5 @@
 // Favor Slides as a desktop app: its own window, and the projector view on the second screen.
-// ../app/scripts/build-desktop.mjs packs this with the app, the converter and the installer.
+// boot.mjs starts this file. ../app/scripts/build-desktop.mjs packs this with the app, the converter and the installer.
 import { app, BrowserWindow, dialog, Menu, powerSaveBlocker, screen, session, shell } from 'electron';
 
 // Always the same port, because the saved presentations belong to this address. It is
@@ -53,6 +53,8 @@ async function start() {
   mainWindow.webContents.setWindowOpenHandler(openWindow);
   mainWindow.webContents.on('did-create-window', setUpProjector);
   await mainWindow.loadURL(ADDRESS);
+  // Set by boot.mjs. This version works, so it stays.
+  globalThis.favorProgram?.started();
 }
 
 const isOurs = (url) => URL.canParse(url) && new URL(url).origin === ADDRESS;

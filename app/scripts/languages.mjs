@@ -6,6 +6,7 @@ import { mkdir, open, rename, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readJson, sendJson } from './http.mjs';
+import { doAll, fetchRange } from './ranges.mjs';
 import { repack } from './voice-file.mjs';
 
 const SOURCE =
@@ -70,9 +71,6 @@ export function createLanguages() {
 }
 
 const PART = 2 * 1024 * 1024;
-const CONNECTIONS = 4;
-const TRIES = 4;
-const SILENCE_MS = 60_000;
 
 async function download(id, progress) {
   const { size, sha256, source } = MODELS[id];
@@ -101,63 +99,19 @@ async function download(id, progress) {
 }
 
 /** Several parts at a time, because the makers' website is slow for each connection. */
-async function fetchParts(url, size, output, progress) {
+function fetchParts(url, size, output, progress) {
   const starts = Array.from({ length: Math.ceil(size / PART) }, (_, i) => i * PART);
-  const stop = new AbortController();
-  const work = async () => {
-    for (let start = starts.shift(); start !== undefined; start = starts.shift()) {
-      for (let tries = 1; ; tries++) {
-        let received = 0;
-        try {
-          await fetchPart(url, start, Math.min(start + PART, size), output, stop.signal, (length) => {
-            received += length;
-            progress.done += length;
-          });
-          break;
-        } catch (error) {
-          progress.done -= received;
-          if (tries === TRIES || stop.signal.aborted) throw error;
-          await new Promise((resolve) => setTimeout(resolve, 500 * tries));
-        }
-      }
+  return doAll(starts, async (start, stopped) => {
+    let received = 0;
+    try {
+      await fetchRange(url, start, Math.min(start + PART, size), stopped, async (piece, at) => {
+        await output.write(piece, 0, piece.length, at);
+        received += piece.length;
+        progress.done += piece.length;
+      });
+    } catch (error) {
+      progress.done -= received;
+      throw error;
     }
-  };
-  const workers = Array.from({ length: CONNECTIONS }, work);
-  try {
-    await Promise.all(workers);
-  } catch (error) {
-    stop.abort(error);
-    // Nothing may still write when the file closes.
-    await Promise.allSettled(workers);
-    throw error;
-  }
-}
-
-async function fetchPart(url, start, end, output, stopped, onPiece) {
-  // Without this, a lost connection could leave the download waiting for ever.
-  const lost = new AbortController();
-  let timer;
-  const alive = () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => lost.abort(new Error('The connection was lost')), SILENCE_MS);
-  };
-  try {
-    alive();
-    const response = await fetch(url, {
-      headers: { Range: `bytes=${start}-${end - 1}` },
-      signal: AbortSignal.any([lost.signal, stopped]),
-    });
-    if (response.status !== 206) throw new Error(`Voice download: ${response.status}`);
-    let at = start;
-    for await (const piece of response.body) {
-      alive();
-      if (at + piece.length > end) throw new Error('The part is too large');
-      await output.write(piece, 0, piece.length, at);
-      at += piece.length;
-      onPiece(piece.length);
-    }
-    if (at !== end) throw new Error('The part is not complete');
-  } finally {
-    clearTimeout(timer);
-  }
+  });
 }

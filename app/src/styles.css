@@ -120,7 +120,8 @@ button { cursor: pointer; }
 .update-notice { background: #d3e0f8; }
 .update-notice div { display: flex; flex-wrap: wrap; gap: 10px; }
 .update-notice a { display: flex; align-items: center; text-decoration: none; }
-.voice-download progress { width: 240px; height: 12px; accent-color: var(--navy); }
+.version { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 16px; padding: 0 20px 32px; font-size: 15px; }
+:is(.voice-download, .update-notice) progress { width: 240px; height: 12px; accent-color: var(--navy); }
 
 /* Arabic: letters join, so they must not be pulled together, and lines are taller. */
 [dir='rtl'] * { letter-spacing: 0 !important; }

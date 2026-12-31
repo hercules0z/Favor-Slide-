@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { rolldown } from 'rolldown';
 import { buildHelper } from './powerpoint.mjs';
+import { pack } from './program-files.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const at = (...parts) => path.join(root, ...parts);
@@ -40,11 +41,25 @@ if (!existsSync(python)) {
   run(process.env.FAVOR_PYTHON ?? 'python', ['-m', 'venv', at('windows-app', '.venv')]);
   run(python, ['-m', 'pip', 'install', '--quiet', '--disable-pip-version-check', 'pyinstaller', '-r', at('converter', 'requirements.txt')]);
 }
-run(python, [
-  '-m', 'PyInstaller', '--noconfirm', '--log-level', 'WARN', '--name', 'favor-converter',
-  '--distpath', payload, '--workpath', path.join(work, 'pyinstaller'), '--specpath', work,
-  '--collect-data', 'pptx', at('converter', 'run.py'),
-]);
+// Every build of the same converter is a little different. Keeping the finished one means that
+// an update does not bring it again for nothing.
+const converterKey = createHash('sha256');
+for (const file of readdirSync(at('converter')).filter((name) => /\.(py|txt)$/.test(name)).sort()) {
+  converterKey.update(file).update(readFileSync(at('converter', file)));
+}
+converterKey.update(execFileSync(python, ['-m', 'pip', 'freeze', '--all'])).update(execFileSync(python, ['-VV']));
+const kept = at('windows-app', '.converter');
+const keptFor = path.join(kept, `${converterKey.digest('hex')}.key`);
+if (!existsSync(keptFor)) {
+  rmSync(kept, { recursive: true, force: true });
+  run(python, [
+    '-m', 'PyInstaller', '--noconfirm', '--log-level', 'WARN', '--name', 'favor-converter',
+    '--distpath', kept, '--workpath', path.join(work, 'pyinstaller'), '--specpath', work,
+    '--collect-data', 'pptx', at('converter', 'run.py'),
+  ]);
+  writeFileSync(keptFor, '');
+}
+cpSync(path.join(kept, 'favor-converter'), path.join(payload, 'favor-converter'), { recursive: true });
 
 console.log('Collecting licenses…');
 const licenses = path.join(payload, 'licenses');
@@ -94,8 +109,9 @@ writeFileSync(path.join(payload, 'package.json'), JSON.stringify({
   description: 'Favor Slides',
   author: 'Favor Slides',
   type: 'module',
-  main: 'app/scripts/main.mjs',
+  main: 'boot.mjs',
 }));
+cpSync(at('windows-app', 'boot.mjs'), path.join(payload, 'boot.mjs'));
 const tools = createRequire(at('windows-app', 'package.json'));
 const { build } = tools('electron-builder');
 await build({
@@ -122,6 +138,8 @@ await build({
     },
   },
 });
+const packed = await pack(payload, out, { version, electron: tools('electron/package.json').version });
+console.log(`Files for the Update button: ${packed.files}, ${(packed.size / 1e6).toFixed(0)} MB`);
 const installer = path.join(out, 'FavorSlides-Setup.exe');
 cpSync(path.join(work, 'installer', 'FavorSlides-Setup.exe'), installer);
 const bytes = readFileSync(installer);

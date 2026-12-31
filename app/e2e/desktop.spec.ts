@@ -70,9 +70,10 @@ test('the Windows app works by itself, in its own windows', async () => {
   // The laptop for this test has both. PowerPoint makes the slides then.
   const ready = { app: 'favor-converter', powerpoint: true, libreoffice: true };
 
-  // Stands in for GitHub with a newer version.
+  // Stands in for GitHub with a newer version, which has only an installer.
   const github = createServer(({ url }, response) => {
     if (url === '/latest') response.writeHead(302, { Location: '/download/v9.8.7/Setup.exe' }).end();
+    else if (!url!.endsWith('.exe')) response.writeHead(404).end();
     else response.writeHead(200, { 'Content-Length': 181_203_988 }).end();
   }).listen(GITHUB_PORT);
 

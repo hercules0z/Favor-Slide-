@@ -17,7 +17,7 @@ See the **[installation guide](INSTALL.md)** for the first start, updates and he
   commands
 - **Works without internet.** Listening happens on the laptop, and sound is never saved
 - **Train my voice**, for when Favor mishears you
-- **Tells you about updates**, and leaves the choice to you
+- **Updates with one button**, a few MB at a time, and only when you choose
 - **Hand signs (trial):** move the slides with your hand in front of the laptop’s camera.
   Pictures stay on the laptop and are never saved
 - **Your phone** as a wireless microphone and remote
