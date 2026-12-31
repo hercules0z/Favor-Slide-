@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { isGoodWakePhrase, type Command } from '../core/commandReader';
-import { COMMANDS, quotePhrase } from '../core/phrases';
+import { capital, commands, quotePhrase } from '../core/phrases';
 import { MEASURE, useVoice } from '../show/useVoice';
 import { changeSettings, useSettings, type Sensitivity } from '../settings';
 import { UNKNOWN } from '../speech/grammar';
 import { isWebSpeechSupported } from '../speech/WebSpeechEngine';
 import { MicNotice, MicProblem } from './MicPanel';
 import { VoiceBars } from './VoiceBars';
+import { LANGUAGES, t, voice } from '../languages';
 
 type Result = 'heard' | 'skipped';
 
@@ -22,6 +23,7 @@ interface Props {
 
 export function VoiceCheck({ deckName, onHome, onPresent }: Props) {
   const settings = useSettings();
+  const COMMANDS = commands();
   const { wakePhrase, sensitivity } = settings;
   const [results, setResults] = useState<Result[]>([]);
   const [misses, setMisses] = useState(0);
@@ -59,16 +61,16 @@ export function VoiceCheck({ deckName, onHome, onPresent }: Props) {
         if (isSame(command, current.command)) {
           finishStep('heard', misses >= EASY_AFTER_MISSES || confidence < 0.5);
         } else {
-          miss(`Favor heard “${describe(command)}”. Please say it again.`);
+          miss(t('Favor heard “{words}”. Please say it again.', { words: describe(command) }));
         }
       },
       onUnsure: () => {},
-      onWake: () => setHint(`Favor heard “${wakePhrase}”. Now the command.`),
-      onWakeExpired: () => miss('Say the whole phrase together.'),
-      onUnknown: () => miss(`Favor heard “${wakePhrase}”, but not the command. Please say it again.`),
+      onWake: () => setHint(t('Favor heard “{wake}”. Now the command.', { wake: wakePhrase })),
+      onWakeExpired: () => miss(t('Say the whole phrase together.')),
+      onUnknown: () => miss(t('Favor heard “{wake}”, but not the command. Please say it again.', { wake: wakePhrase })),
       onIgnored: (heard) => {
         const isOnlyNoise = heard.split(' ').every((word) => word === UNKNOWN);
-        if (!isOnlyNoise) miss(`Favor did not hear “${wakePhrase}”. Please say it again.`);
+        if (!isOnlyNoise) miss(t('Favor did not hear “{wake}”. Please say it again.', { wake: wakePhrase }));
       },
     },
     settings,
@@ -89,8 +91,8 @@ export function VoiceCheck({ deckName, onHome, onPresent }: Props) {
     <main className="check">
       <section className="check-say">
         <div>
-          <p>{isDone ? 'The voice check is finished' : 'Say this in your normal speaking voice'}</p>
-          <h1>{isDone ? 'You are ready' : quotePhrase(wakePhrase, current.say)}</h1>
+          <p>{isDone ? t('The voice check is finished') : t('Say this in your normal speaking voice')}</p>
+          <h1>{isDone ? t('You are ready') : quotePhrase(wakePhrase, current.say)}</h1>
           <p role="status" className="check-hint">
             {hint}
           </p>
@@ -99,7 +101,7 @@ export function VoiceCheck({ deckName, onHome, onPresent }: Props) {
           <MicProblem status={voice.status} />
           {isDone ? (
             <button type="button" className="button dark" onClick={restart}>
-              Check again
+              {t('Check again')}
             </button>
           ) : isOn ? (
             <div className="check-live">
@@ -109,7 +111,7 @@ export function VoiceCheck({ deckName, onHome, onPresent }: Props) {
                 className="button dark"
                 onClick={() => finishStep('skipped', true)}
               >
-                Skip this one
+                {t('Skip this one')}
               </button>
             </div>
           ) : (
@@ -120,7 +122,7 @@ export function VoiceCheck({ deckName, onHome, onPresent }: Props) {
                 disabled={voice.status.state === 'starting'}
                 onClick={voice.start}
               >
-                {voice.status.state === 'starting' ? 'Getting ready…' : 'Turn on microphone'}
+                {voice.status.state === 'starting' ? t('Getting ready…') : t('Turn on microphone')}
               </button>
               <MicNotice settings={settings} />
             </>
@@ -131,11 +133,10 @@ export function VoiceCheck({ deckName, onHome, onPresent }: Props) {
       <section className="check-side">
         <div>
           <h2>
-            {heardCount} of {COMMANDS.length} heard
+            {t('{n} of {total} heard', { n: heardCount, total: COMMANDS.length })}
           </h2>
           <p className="quiet">
-            Do this once in each new room. It checks your microphone and sets how easily Favor
-            reacts.
+            {t('Do this once in each new room. It checks your microphone and sets how easily Favor reacts.')}
           </p>
         </div>
 
@@ -144,8 +145,8 @@ export function VoiceCheck({ deckName, onHome, onPresent }: Props) {
             const state = results[i] ?? (i === results.length ? (isOn ? 'now' : 'next') : 'waiting');
             return (
               <li key={say} data-state={state}>
-                <span>{say[0].toUpperCase() + say.slice(1)}</span>
-                <span>{STATE_WORDS[state]}</span>
+                <span>{capital(say)}</span>
+                <span>{t(STATE_WORDS[state])}</span>
               </li>
             );
           })}
@@ -154,22 +155,22 @@ export function VoiceCheck({ deckName, onHome, onPresent }: Props) {
         <WakePhrase value={wakePhrase} />
 
         <label className="field">
-          How easily Favor reacts
+          {t('How easily Favor reacts')}
           <select
             value={sensitivity}
             onChange={(event) =>
               changeSettings({ sensitivity: event.target.value as Sensitivity })
             }
           >
-            <option value="careful">Careful: fewer mistakes, a little slower</option>
-            <option value="normal">Normal</option>
-            <option value="easy">Easy: for noisy rooms or if commands are missed</option>
+            <option value="careful">{t('Careful: fewer mistakes, a little slower')}</option>
+            <option value="normal">{t('Normal')}</option>
+            <option value="easy">{t('Easy: for noisy rooms or if commands are missed')}</option>
           </select>
         </label>
 
         {isWebSpeechSupported() && (
           <label className="field">
-            Where listening happens
+            {t('Where listening happens')}
             <select
               value={settings.listening === 'laptop' ? 'laptop' : settings.accent}
               onChange={(event) =>
@@ -180,12 +181,13 @@ export function VoiceCheck({ deckName, onHome, onPresent }: Props) {
                 )
               }
             >
-              <option value="laptop">On this laptop, without internet</option>
-              <optgroup label="Browser’s online service">
-                <option value="en-US">Online, United States accent</option>
-                <option value="en-GH">Online, Ghana accent</option>
-                <option value="en-NG">Online, Nigeria accent</option>
-                <option value="en-GB">Online, United Kingdom accent</option>
+              <option value="laptop">{t('On this laptop, without internet')}</option>
+              <optgroup label={t('Browser’s online service')}>
+                {Object.entries(LANGUAGES.find(({ id }) => id === settings.language)!.accents).map(([accent, place]) => (
+                  <option key={accent} value={accent}>
+                    {t('Online, {place} accent', { place: t(place) })}
+                  </option>
+                ))}
               </optgroup>
             </select>
           </label>
@@ -200,7 +202,7 @@ export function VoiceCheck({ deckName, onHome, onPresent }: Props) {
             else onHome();
           }}
         >
-          {deckName ? 'Start presenting' : 'Done'}
+          {deckName ? t('Start presenting') : t('Done')}
         </button>
       </section>
     </main>
@@ -212,7 +214,7 @@ function WakePhrase({ value }: { value: string }) {
   const isGood = isGoodWakePhrase(draft);
   return (
     <label className="field">
-      What you say before a command
+      {t('What you say before a command')}
       <input
         type="text"
         value={draft}
@@ -228,8 +230,8 @@ function WakePhrase({ value }: { value: string }) {
       />
       <span id="wake-help" className={isGood ? 'quiet' : 'field-problem'}>
         {isGood
-          ? 'Use common English words, then check that Favor hears them.'
-          : `Use at least two words. Favor still listens for “${value}”.`}
+          ? t('Use common English words, then check that Favor hears them.')
+          : t('Use at least two words. Favor still listens for “{wake}”.', { wake: value })}
       </span>
     </label>
   );
@@ -237,12 +239,15 @@ function WakePhrase({ value }: { value: string }) {
 
 const isSame = (a: Command, b: Command) => JSON.stringify(a) === JSON.stringify(b);
 
+/** The example with 5 in it, now with another number. */
+const sayNumber = (at: number, n: number) => voice().say[at].replace('5', String(n));
+
 const describe = (command: Command) =>
   command.type === 'goto'
-    ? `go to slide ${command.slide}`
+    ? sayNumber(4, command.slide)
     : command.type === 'timer'
-      ? `start a ${command.minutes}-minute timer`
-      : (COMMANDS.find((known) => known.command.type === command.type)?.say ?? '');
+      ? sayNumber(7, command.minutes)
+      : (commands().find((known) => known.command.type === command.type)?.say ?? '');
 
 const STATE_WORDS = {
   heard: 'Heard',

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { SavedDeck } from '../library/library';
 import { SlideView } from '../pdf/SlideView';
 import { useDeck } from '../pdf/useDeck';
+import { t } from '../languages';
 
 /** A look through the slides before the talk, above all after a PowerPoint conversion. */
 export function DeckPreview({ saved, onClose }: { saved: SavedDeck; onClose(): void }) {
@@ -17,7 +18,7 @@ export function DeckPreview({ saved, onClose }: { saved: SavedDeck; onClose(): v
     <dialog
       ref={dialog}
       className="preview"
-      aria-label={`Slides in ${saved.name}`}
+      aria-label={t('Slides in {name}', { name: saved.name })}
       onClose={onClose}
       onKeyDown={(event) => {
         if (event.key === 'ArrowRight') move(1);
@@ -25,14 +26,12 @@ export function DeckPreview({ saved, onClose }: { saved: SavedDeck; onClose(): v
       }}
     >
       <div className="preview-slide">
-        {deck ? <SlideView deck={deck} slide={slide} prepareNeighbours /> : <p>{problem ?? 'Opening…'}</p>}
+        {deck ? <SlideView deck={deck} slide={slide} prepareNeighbours /> : <p>{problem ?? t('Opening…')}</p>}
       </div>
       <div className="preview-controls">
-        <span>
-          Slide {slide} of {saved.total}
-        </span>
+        <span>{t('Slide {n} of {total}', { n: slide, total: saved.total })}</span>
         <button type="button" className="button light" disabled={slide === 1} onClick={() => move(-1)}>
-          Back
+          {t('Back')}
         </button>
         <button
           type="button"
@@ -40,10 +39,10 @@ export function DeckPreview({ saved, onClose }: { saved: SavedDeck; onClose(): v
           disabled={slide === saved.total}
           onClick={() => move(1)}
         >
-          Next
+          {t('Next')}
         </button>
         <button type="button" className="button dark" onClick={() => dialog.current?.close()}>
-          Close
+          {t('Close')}
         </button>
       </div>
     </dialog>

@@ -1,4 +1,6 @@
+import { LANGUAGES, t, type Language } from '../languages';
 import { useOfflineState } from '../offline';
+import { changeLanguage, useSettings } from '../settings';
 
 export type Tab = 'slides' | 'check' | 'train' | 'choose';
 
@@ -11,6 +13,7 @@ const TABS: { tab: Tab; name: string }[] = [
 
 export function AppHeader({ current, onChoose }: { current: Tab; onChoose(tab: Tab): void }) {
   const offline = useOfflineState();
+  const { language } = useSettings();
   return (
     <header className="app-header">
       <div className="brand">
@@ -19,10 +22,10 @@ export function AppHeader({ current, onChoose }: { current: Tab; onChoose(tab: T
       </div>
       {offline && (
         <p className="offline-state" data-ready={offline === 'ready' || undefined}>
-          {OFFLINE_WORDS[offline]}
+          {t(OFFLINE_WORDS[offline])}
         </p>
       )}
-      <nav aria-label="Main">
+      <nav aria-label={t('Main')}>
         {TABS.map(({ tab, name }) => (
           <button
             key={tab}
@@ -30,10 +33,23 @@ export function AppHeader({ current, onChoose }: { current: Tab; onChoose(tab: T
             aria-current={tab === current ? 'page' : undefined}
             onClick={() => onChoose(tab)}
           >
-            {name}
+            {t(name)}
           </button>
         ))}
       </nav>
+      <select
+        className="language"
+        // In English too, so that anyone can find the way back.
+        aria-label={language === 'en' ? 'Language' : `${t('Language')} (Language)`}
+        value={language}
+        onChange={(event) => changeLanguage(event.target.value as Language)}
+      >
+        {LANGUAGES.map(({ id, name }) => (
+          <option key={id} value={id} lang={id}>
+            {name}
+          </option>
+        ))}
+      </select>
     </header>
   );
 }

@@ -21,7 +21,7 @@ const converters = () =>
   execFileSync('tasklist', { encoding: 'utf8' }).split('favor-converter.exe').length - 1;
 
 test('the Windows app works by itself, in its own windows', async () => {
-  test.setTimeout(150_000);
+  test.setTimeout(330_000);
   const convertersBefore = converters();
   const data = await mkdtemp(path.join(tmpdir(), 'favor é-'));
   const windows = process.env.WINDIR!;
@@ -101,6 +101,13 @@ test('the Windows app works by itself, in its own windows', async () => {
     await expect(page.getByText('6 slides, PowerPoint')).toBeVisible();
     await page.getByRole('button', { name: 'Present in PowerPoint' }).click();
     await expect(page.getByRole('status')).toContainText('PowerPoint', { timeout: 15_000 });
+
+    // The real download, from the real address.
+    await page.reload();
+    await page.locator('select.language').selectOption('es');
+    await page.getByRole('button', { name: 'Descargar' }).click();
+    await expect(page.locator('.voice-download')).toBeHidden({ timeout: 180_000 });
+    expect(existsSync(path.join(data, 'voices/model-es.tar.gz'))).toBe(true);
   } finally {
     // Even after a crash, nothing keeps running. app.process() is only the shell around it.
     process.kill(await app.evaluate(() => process.pid));

@@ -1,6 +1,7 @@
 import { Deck, DeckError } from '../pdf/deck';
 import { convertPowerPoint, isPowerPoint } from './convert';
 import { isFavorFile, unpackDeck } from './favorFile';
+import { t } from '../languages';
 
 /** A presentation kept on this laptop. */
 export interface SavedDeck {
@@ -65,7 +66,7 @@ export async function removeDeck(id: string): Promise<void> {
 export async function prepareDeck(file: File): Promise<SavedDeck> {
   if (/\.(ppt|odp|key)$/i.test(file.name)) {
     throw new DeckError(
-      `${file.name} is an older or different format. Save it as .pptx or PDF, then upload that.`,
+      t('{name} is an older or different format. Save it as .pptx or PDF, then upload that.', { name: file.name }),
     );
   }
   const { pdf, notes, name, from } = await readFile(file);

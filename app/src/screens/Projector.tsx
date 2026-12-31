@@ -5,13 +5,14 @@ import { SlideView } from '../pdf/SlideView';
 import { commandForKey, isKeyTaken } from '../show/keys';
 import { Countdown } from './Countdown';
 import { openLink, type ToPresenter, type ToProjector } from '../show/link';
+import { t } from '../languages';
 
 const SIGN_MS = 2500;
 
 /** What the audience sees: the slide, and a small sign when a voice command works. */
 export function Projector({ showId }: { showId: string }) {
   const [deck, setDeck] = useState<Deck | null>(null);
-  const [message, setMessage] = useState('Waiting for the presenter’s laptop');
+  const [message, setMessage] = useState(t('Waiting for the presenter’s laptop'));
   const [{ slide, black, countdownEnds }, setShowing] = useState<Showing>({
     slide: 1,
     black: false,
@@ -36,11 +37,11 @@ export function Projector({ showId }: { showId: string }) {
           const opened = await Deck.open(data.file, data.name);
           if (current) setDeck(opened);
         } catch {
-          if (current) setMessage('The slides could not be opened here. Reload this window.');
+          if (current) setMessage(t('The slides could not be opened here. Reload this window.'));
         }
       } else {
         setDeck(null);
-        setMessage('The show has ended. You can close this window.');
+        setMessage(t('The show has ended. You can close this window.'));
       }
     };
 
@@ -84,12 +85,12 @@ export function Projector({ showId }: { showId: string }) {
             <rect x="14" y="0" width="4" height="22" rx="2" />
             <rect x="21" y="6" width="4" height="10" rx="2" />
           </svg>
-          Slide {sign.slide}
+          {t('Slide {n}', { n: sign.slide })}
         </div>
       )}
       {deck && !isFull && (
         <div className="full-screen-hint">
-          Move this window to the projector, then click to fill the screen
+          {t('Move this window to the projector, then click to fill the screen')}
         </div>
       )}
     </main>

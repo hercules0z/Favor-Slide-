@@ -2,6 +2,7 @@
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import type { SlideText } from '../core/topicSearch';
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
+import { t } from '../languages';
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 
@@ -42,8 +43,8 @@ export class Deck {
       const locked = error instanceof Error && error.name === 'PasswordException';
       throw new DeckError(
         locked
-          ? `${fileName} has a password. Save a copy without one, then upload that.`
-          : `${fileName} could not be opened. Check that it is a PDF and try again.`,
+          ? t('{name} has a password. Save a copy without one, then upload that.', { name: fileName })
+          : t('{name} could not be opened. Check that it is a PDF and try again.', { name: fileName }),
       );
     }
   }

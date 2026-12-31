@@ -3,7 +3,7 @@ import {
   type ReactNode, type RefObject,
 } from 'react';
 import type { Command, ShowCommand } from '../core/commandReader';
-import { COMMANDS, quotePhrase, SEARCH_EXAMPLE } from '../core/phrases';
+import { commands, quotePhrase } from '../core/phrases';
 import type { ShowControl } from '../core/slideController';
 import { collectTopicWords, findSlides, type Match, type SlideText } from '../core/topicSearch';
 import { usePhone } from '../phone/usePhone';
@@ -15,6 +15,7 @@ import { UNKNOWN } from '../speech/grammar';
 import { Countdown } from './Countdown';
 import { MicPanel } from './MicPanel';
 import { PhonePanel } from './PhonePanel';
+import { getLanguage, t, voice as spokenWords } from '../languages';
 
 interface Report {
   said: string;
@@ -30,7 +31,7 @@ const LONGEST_QUOTE = 90;
 /** Long speech is cut from the front, because the command is at the end. */
 function quote(text: string): string {
   const words = text.replaceAll(UNKNOWN, '…').replace(/…(?: …)+/g, '…');
-  return `“${words.length > LONGEST_QUOTE ? `…${words.slice(-LONGEST_QUOTE)}` : words}”`;
+  return t('“{text}”', { text: words.length > LONGEST_QUOTE ? `…${words.slice(-LONGEST_QUOTE)}` : words });
 }
 
 /** What a show needs, whether the slides are ours or in PowerPoint. */
@@ -60,8 +61,8 @@ export function ShowView(props: Props) {
     control.getShowing,
   );
   const [report, setReport] = useState<Report>({
-    said: 'Ready',
-    did: 'What Favor hears will show here',
+    said: t('Ready'),
+    did: t('What Favor hears will show here'),
     acted: false,
   });
   const [matches, setMatches] = useState<Match[]>([]);
@@ -87,7 +88,7 @@ export function ShowView(props: Props) {
       console.error(error);
       say({
         said,
-        did: error instanceof Error ? error.message : 'That did not work',
+        did: error instanceof Error ? t(error.message) : t('That did not work'),
         acted: false,
       });
     }
@@ -97,14 +98,14 @@ export function ShowView(props: Props) {
     const found = findSlides(topic, texts);
     if (found.length === 1) {
       const [{ slide: number }] = found;
-      void runShow({ type: 'goto', slide: number }, said, byVoice, `Found it on slide ${number}`);
+      void runShow({ type: 'goto', slide: number }, said, byVoice, t('Found it on slide {n}', { n: number }));
       return;
     }
     // The big screen stays as it is until the presenter chooses.
     setMatches(found);
     say({
       said,
-      did: found.length > 1 ? `Found ${found.length} slides. Choose one` : `No slide about “${topic}”`,
+      did: found.length > 1 ? t('Found {n} slides. Choose one', { n: found.length }) : t('No slide about “{topic}”', { topic }),
       acted: false,
     });
   };
@@ -116,31 +117,31 @@ export function ShowView(props: Props) {
 
   const runKey = (key: string) => {
     const command = commandForKey(key, control.getShowing().black);
-    if (command) run(command, 'Keyboard', false);
+    if (command) run(command, t('Keyboard'), false);
   };
 
   useEffect(() => {
     if (keyFromElsewhere) keyFromElsewhere.current = runKey;
   });
 
-  const phone = usePhone((command) => run(command, 'Phone', false));
+  const phone = usePhone((command) => run(command, t('Phone'), false));
 
   const voice = useVoice(
     {
       onCommand: (command, heard) => run(command, quote(heard), true),
       onUnsure: (heard) =>
-        say({ said: quote(heard), did: 'Not sure enough. Please say it again', acted: false }),
-      onWake: () => say({ said: `“${settings.wakePhrase}…”`, did: 'Waiting for a command', acted: false }),
+        say({ said: quote(heard), did: t('Not sure enough. Please say it again'), acted: false }),
+      onWake: () => say({ said: t('“{text}”', { text: `${settings.wakePhrase}…` }), did: t('Waiting for a command'), acted: false }),
       onWakeExpired: () =>
-        say({ said: `“${settings.wakePhrase}…”`, did: 'No command heard', acted: false }),
+        say({ said: t('“{text}”', { text: `${settings.wakePhrase}…` }), did: t('No command heard'), acted: false }),
       onUnknown: (heard) =>
-        say({ said: quote(heard), did: 'Not a command Favor knows', acted: false }),
+        say({ said: quote(heard), did: t('Not a command Favor knows'), acted: false }),
       onIgnored: (heard) =>
         say(
           {
             // The offline engine only knows our phrases, so its words for other speech are wrong.
-            said: settings.listening === 'laptop' ? 'Normal speech' : quote(heard),
-            did: `Ignored, no “${settings.wakePhrase}”`,
+            said: settings.listening === 'laptop' ? t('Normal speech') : quote(heard),
+            did: t('Ignored, no “{wake}”', { wake: settings.wakePhrase }),
             acted: false,
           },
           false,
@@ -159,7 +160,7 @@ export function ShowView(props: Props) {
   const { send: sendToPhone, isHere: isPhoneHere } = phone;
   const isListening = voice.status.state === 'listening';
   useEffect(() => {
-    if (isPhoneHere) sendToPhone({ type: 'state', name, slide, total: control.total, black, isListening, ...report });
+    if (isPhoneHere) sendToPhone({ type: 'state', language: getLanguage(), name, slide, total: control.total, black, isListening, ...report });
   }, [isPhoneHere, sendToPhone, name, slide, control, black, isListening, report]);
 
   useEffect(() => {
@@ -193,18 +194,19 @@ export function ShowView(props: Props) {
         <h1>{name}</h1>
         <TalkTimer timer={timer} minutes={settings.talkMinutes} />
         <button type="button" className="button navy" onClick={end}>
-          End show
+          {t('End show')}
         </button>
       </header>
 
       <div className="presenter-columns">
-        <section aria-label="Current slide" className="stage">
+        <section aria-label={t('Current slide')} className="stage">
           <div className="current-slide">
             {renderSlide(slide, true)}
             <Countdown ends={countdownEnds} />
             {black && (
               <p className="black-note">
-                The audience sees a black screen. Say “{settings.wakePhrase}, resume”.
+                {t('The audience sees a black screen.')}{' '}
+                {t('Say “{wake}”', { wake: `${settings.wakePhrase}, ${spokenWords().say[3]}` })}
               </p>
             )}
           </div>
@@ -215,14 +217,14 @@ export function ShowView(props: Props) {
           </div>
 
           {matches.length > 0 && (
-            <ul className="matches" aria-label="Slides found">
+            <ul className="matches" aria-label={t('Slides found')}>
               {matches.map((match) => (
                 <li key={match.slide}>
                   <button
                     type="button"
                     className="button navy"
                     onClick={() =>
-                      run({ type: 'goto', slide: match.slide }, `Slide ${match.slide} button`, false)
+                      run({ type: 'goto', slide: match.slide }, t('Slide {n} button', { n: match.slide }), false)
                     }
                   >
                     {match.slide}. {match.title}
@@ -233,12 +235,12 @@ export function ShowView(props: Props) {
           )}
 
           <div>
-            <h2>What you can say</h2>
+            <h2>{t('What you can say')}</h2>
             <ul className="phrases dark">
-              {COMMANDS.map(({ say: words }) => (
+              {commands().map(({ say: words }) => (
                 <li key={words}>{quotePhrase(settings.wakePhrase, words)}</li>
               ))}
-              <li>{quotePhrase(settings.wakePhrase, SEARCH_EXAMPLE)}</li>
+              <li>{quotePhrase(settings.wakePhrase, spokenWords().searchExample)}</li>
             </ul>
           </div>
         </section>
@@ -246,35 +248,35 @@ export function ShowView(props: Props) {
         <aside>
           <section className="moves">
             <h2>
-              Slide {slide} of {control.total}
+              {t('Slide {n} of {total}', { n: slide, total: control.total })}
             </h2>
             <div className="back-next">
               <button
                 type="button"
                 className="button navy"
-                onClick={() => run({ type: 'back' }, 'Back button', false)}
+                onClick={() => run({ type: 'back' }, t('Back button'), false)}
               >
-                Back
+                {t('Back')}
               </button>
               <button
                 type="button"
                 className="button navy"
-                onClick={() => run({ type: black ? 'resume' : 'black' }, 'Screen button', false)}
+                onClick={() => run({ type: black ? 'resume' : 'black' }, t('Screen button'), false)}
               >
-                {black ? 'Resume' : 'Black'}
+                {black ? t('Resume') : t('Black')}
               </button>
               <button
                 type="button"
                 className="button white"
-                onClick={() => run({ type: 'next' }, 'Next button', false)}
+                onClick={() => run({ type: 'next' }, t('Next button'), false)}
               >
-                Next
+                {t('Next')}
               </button>
             </div>
             <SlideNumbers
               total={control.total}
               slide={slide}
-              onPick={(n) => run({ type: 'goto', slide: n }, `Slide ${n} button`, false)}
+              onPick={(n) => run({ type: 'goto', slide: n }, t('Slide {n} button', { n }), false)}
             />
             {texts.some(({ text }) => text.trim()) && (
               <form
@@ -283,12 +285,12 @@ export function ShowView(props: Props) {
                 onSubmit={(event) => {
                   event.preventDefault();
                   const topic = String(new FormData(event.currentTarget).get('topic')).trim();
-                  if (topic) run({ type: 'find', topic }, `Find “${topic}”`, false);
+                  if (topic) run({ type: 'find', topic }, t('Find “{topic}”', { topic }), false);
                 }}
               >
-                <input type="search" name="topic" aria-label="Find a slide by its words" placeholder="Find a slide" />
+                <input type="search" name="topic" aria-label={t('Find a slide by its words')} placeholder={t('Find a slide')} />
                 <button type="submit" className="button navy">
-                  Find
+                  {t('Find')}
                 </button>
               </form>
             )}
@@ -305,21 +307,21 @@ export function ShowView(props: Props) {
 
           {props.children}
 
-          <section aria-label="Next slide">
-            <h2>Next slide</h2>
+          <section aria-label={t('Next slide')}>
+            <h2>{t('Next slide')}</h2>
             {slide < control.total ? (
               <div className="next-slide">
                 {renderSlide(slide + 1, false)}
               </div>
             ) : (
-              <p>End of slides</p>
+              <p>{t('End of slides')}</p>
             )}
           </section>
 
           {notes.some(Boolean) && (
-            <section className="notes" aria-label="Your notes" tabIndex={0}>
-              <h2>Your notes</h2>
-              <p>{notes[slide - 1] || 'No notes for this slide'}</p>
+            <section className="notes" aria-label={t('Your notes')} tabIndex={0}>
+              <h2>{t('Your notes')}</h2>
+              <p>{notes[slide - 1] || t('No notes for this slide')}</p>
             </section>
           )}
 
@@ -343,12 +345,12 @@ function TalkTimer({ timer, minutes }: TalkTimerProps) {
         {formatTime(timer.seconds)}
       </span>
       <label>
-        of
+        {t('of')}
         <input
           type="number"
           min={0}
           max={300}
-          aria-label="Length of the talk in minutes, 0 for no limit"
+          aria-label={t('Length of the talk in minutes, 0 for no limit')}
           value={minutes}
           onChange={(event) =>
             changeSettings({
@@ -356,10 +358,10 @@ function TalkTimer({ timer, minutes }: TalkTimerProps) {
             })
           }
         />
-        minutes
+        {t('minutes')}
       </label>
       <button type="button" className="button navy" onClick={timer.toggle}>
-        {timer.running ? 'Pause timer' : 'Start timer'}
+        {timer.running ? t('Pause timer') : t('Start timer')}
       </button>
     </div>
   );
@@ -378,7 +380,7 @@ function SlideNumbers(props: { total: number; slide: number; onPick(slide: numbe
           key={n}
           ref={n === props.slide ? current : undefined}
           type="button"
-          aria-label={`Go to slide ${n}`}
+          aria-label={t('Go to slide {n}', { n })}
           aria-current={n === props.slide || undefined}
           onClick={() => props.onPick(n)}
         >

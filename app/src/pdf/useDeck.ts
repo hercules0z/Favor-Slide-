@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Deck, DeckError } from './deck';
+import { t } from '../languages';
 
 /** Opens a saved presentation for as long as a screen needs it. */
 export function useDeck({ file, name }: { file: Blob; name: string }) {
@@ -15,7 +16,7 @@ export function useDeck({ file, name }: { file: Blob; name: string }) {
       },
       (error) => {
         if (current) {
-          setProblem(error instanceof DeckError ? error.message : `${name} could not be opened.`);
+          setProblem(error instanceof DeckError ? error.message : t('{name} could not be opened.', { name }));
         }
       },
     );

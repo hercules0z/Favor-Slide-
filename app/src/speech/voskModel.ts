@@ -1,24 +1,26 @@
 import type { Model } from 'vosk-browser';
+import { getLanguage, type Language } from '../languages';
+import { modelUrl } from './voices';
 
 export const SAMPLE_RATE = 16000;
 
-/** Change the file name when the model changes, so that laptops fetch the new one. */
-const MODEL_FILE = 'vosk/model-en-us.tar.gz';
+let loaded: { language: Language; model: Promise<Model> } | null = null;
 
-let loading: Promise<Model> | null = null;
-
-/** Loads the speech model once and keeps it, because loading takes a few seconds. */
+/** Loads the language's speech model and keeps it, because loading takes a few seconds. */
 export function loadModel(): Promise<Model> {
-  loading ??= import('vosk-browser')
-    .then(({ createModel }) => createModel(new URL(MODEL_FILE, document.baseURI).href, -1))
-    .catch((error) => {
-      loading = null;
-      throw error;
-    });
-  return loading;
+  const language = getLanguage();
+  if (loaded?.language === language) return loaded.model;
+  // One at a time: a model takes hundreds of megabytes of memory.
+  loaded?.model.then((old) => old.terminate(), () => {});
+  const model = import('vosk-browser').then(({ createModel }) => createModel(modelUrl(language), -1));
+  loaded = { language, model };
+  model.catch(() => {
+    if (loaded?.model === model) loaded = null;
+  });
+  return model;
 }
 
-/** Without a grammar, it writes down any English it hears. */
+/** Without a grammar, it writes down anything it hears. */
 export function openRecognizer(model: Model, grammar?: string[]) {
   const recognizer = new model.KaldiRecognizer(
     SAMPLE_RATE,

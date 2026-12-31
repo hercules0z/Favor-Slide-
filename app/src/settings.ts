@@ -1,10 +1,12 @@
 import { useSyncExternalStore } from 'react';
-import { DEFAULT_WAKE_PHRASE } from './core/commandReader';
 import type { Learned } from './core/voiceTraining';
+import { isLanguage, LANGUAGES, setLanguage, voice, type Language } from './languages';
 
 export type Sensitivity = 'careful' | 'normal' | 'easy';
 
 export interface Settings {
+  /** For the menus and for the voice commands. */
+  language: Language;
   wakePhrase: string;
   sensitivity: Sensitivity;
   /** "laptop" listens without internet. "online" uses the browser's own service. */
@@ -15,12 +17,13 @@ export interface Settings {
   talkMinutes: number;
   /** The presenter has finished, or chosen to pass, the voice check. */
   voiceChecked: boolean;
-  /** What Favor learned in the voice training. It belongs to one wake phrase. */
-  training: { wakePhrase: string; learned: Learned[] } | null;
+  /** What Favor learned in the voice training. It belongs to one language and wake phrase. */
+  training: { language?: Language; wakePhrase: string; learned: Learned[] } | null;
 }
 
 const DEFAULTS: Settings = {
-  wakePhrase: DEFAULT_WAKE_PHRASE,
+  language: 'en',
+  wakePhrase: voice().wakePhrase,
   sensitivity: 'normal',
   listening: 'laptop',
   accent: 'en-US',
@@ -32,21 +35,25 @@ const DEFAULTS: Settings = {
 const NOTHING: Learned[] = [];
 
 /** Always the same array for the same settings, so that listening is not restarted. */
-export const learnedFor = ({ training, wakePhrase }: Settings): Learned[] =>
-  training?.wakePhrase === wakePhrase ? training.learned : NOTHING;
+export const learnedFor = ({ training, language, wakePhrase }: Settings): Learned[] =>
+  training?.wakePhrase === wakePhrase && (training.language ?? 'en') === language
+    ? training.learned
+    : NOTHING;
 
 const KEY = 'favor-slides-settings';
 const watchers = new Set<() => void>();
 
 function load(): Settings {
   try {
-    return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
+    const saved: Settings = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
+    return isLanguage(saved.language) ? saved : DEFAULTS;
   } catch {
     return DEFAULTS;
   }
 }
 
 let current = load();
+setLanguage(current.language);
 
 export function changeSettings(change: Partial<Settings>): void {
   current = { ...current, ...change };
@@ -56,6 +63,13 @@ export function changeSettings(change: Partial<Settings>): void {
     // Storage is full or turned off. The change still counts until the page closes.
   }
   watchers.forEach((watcher) => watcher());
+}
+
+/** Another language also has its own wake phrase and accents. */
+export function changeLanguage(language: Language): void {
+  setLanguage(language);
+  const { accents } = LANGUAGES.find(({ id }) => id === language)!;
+  changeSettings({ language, wakePhrase: voice().wakePhrase, accent: Object.keys(accents)[0] });
 }
 
 export const useSettings = (): Settings =>

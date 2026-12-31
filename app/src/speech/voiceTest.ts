@@ -1,20 +1,23 @@
-import { DEFAULT_WAKE_PHRASE, readSpeech, type Command } from '../core/commandReader';
+import { readSpeech, type Command } from '../core/commandReader';
+import { setLanguage, voice, type Language } from '../languages';
 import { collectTopicWords } from '../core/topicSearch';
 import { buildGrammar } from './grammar';
+import { SoundReader } from './VoiceTrainer';
 import { loadModel, openRecognizer, SAMPLE_RATE, type Recognizer } from './voskModel';
 
 const PIECE = 2000;
 /** The same limit as the "normal" setting in the app. */
 const MIN_CONFIDENCE = 0.5;
 
-const model = await loadModel();
 let recognizer: Recognizer;
 let onMessage: (speech?: { text: string; confidences: number[] }) => void = () => {};
 
 /** Listens for the same words as in a real show with these slides. */
-function prepare(slides: string[]) {
+async function prepare(slides: string[], language: Language = 'en') {
+  setLanguage(language);
+  const model = await loadModel();
   const topicWords = collectTopicWords(slides.map((text) => ({ title: '', text })));
-  recognizer = openRecognizer(model, buildGrammar(DEFAULT_WAKE_PHRASE, topicWords));
+  recognizer = openRecognizer(model, buildGrammar(voice().wakePhrase, topicWords));
   recognizer.on('partialresult', () => onMessage());
   recognizer.on('result', (message) => {
     if (message.event !== 'result') return;
@@ -23,13 +26,27 @@ function prepare(slides: string[]) {
   });
 }
 
-/** Plays one recording to the engine, with a second of silence on each side. */
-async function testRecording(base64: string, said: string) {
+async function read(base64: string): Promise<Float32Array> {
   const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
   const context = new OfflineAudioContext(1, 1, SAMPLE_RATE);
   const recording = (await context.decodeAudioData(bytes.buffer)).getChannelData(0);
   const sound = new Float32Array(recording.length + SAMPLE_RATE * 2);
   sound.set(recording, SAMPLE_RATE);
+  return sound;
+}
+
+/** Writes down whatever the engine hears, to choose words for a new language. */
+async function write(base64: string, language: Language): Promise<string> {
+  setLanguage(language);
+  const reader = new SoundReader(openRecognizer(await loadModel()));
+  const { text } = await reader.read(await read(base64));
+  reader.remove();
+  return text;
+}
+
+/** Plays one recording to the engine, with a second of silence on each side. */
+async function testRecording(base64: string, said: string) {
+  const sound = await read(base64);
 
   const heard: string[] = [];
   const got: Command[] = [];
@@ -39,7 +56,7 @@ async function testRecording(base64: string, said: string) {
     onMessage = (speech) => {
       if (speech?.text) {
         heard.push(speech.text);
-        for (const segment of readSpeech(speech.text, DEFAULT_WAKE_PHRASE, speech.confidences)) {
+        for (const segment of readSpeech(speech.text, voice().wakePhrase, speech.confidences)) {
           if (segment.command && segment.confidence >= MIN_CONFIDENCE) got.push(segment.command);
         }
       }
@@ -51,9 +68,9 @@ async function testRecording(base64: string, said: string) {
     recognizer.retrieveFinalResult();
   });
 
-  const command = readSpeech(`${DEFAULT_WAKE_PHRASE} ${said}`)[0].command;
+  const command = readSpeech(`${voice().wakePhrase} ${said}`)[0].command;
   if (!command && said.toLowerCase() !== 'none') throw new Error(`"${said}" is not a command`);
   return { expected: command ? [command] : [], got, heard: heard.join(' / ') };
 }
 
-Object.assign(window, { prepare, testRecording });
+Object.assign(window, { prepare, testRecording, write });

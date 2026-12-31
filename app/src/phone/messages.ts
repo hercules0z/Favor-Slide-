@@ -1,9 +1,11 @@
 import type { ShowCommand } from '../core/commandReader';
+import { type Language } from '../languages';
 
 export type PhoneCommand = Extract<ShowCommand, { type: 'next' | 'back' | 'black' | 'resume' }>;
 
 export interface ShowState {
   type: 'state';
+  language: Language;
   name: string;
   slide: number;
   total: number;

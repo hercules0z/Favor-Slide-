@@ -1,4 +1,5 @@
 import { DeckError } from '../pdf/deck';
+import { t } from '../languages';
 
 /**
  * Where the PowerPoint converter is. By default it runs beside the app, on the
@@ -23,14 +24,14 @@ export async function convertPowerPoint(file: File): Promise<{ pdf: Blob; notes:
   try {
     response = await fetch(new URL(CONVERTER_URL, document.baseURI), { method: 'POST', body });
   } catch {
-    throw new DeckError(NOT_REACHED);
+    throw new DeckError(t(NOT_REACHED));
   }
   if (!response.headers.get('content-type')?.includes('application/json')) {
-    throw new DeckError(NOT_REACHED);
+    throw new DeckError(t(NOT_REACHED));
   }
   const answer: { pdf?: string; notes?: string[]; detail?: unknown } = await response.json();
   if (!response.ok || !answer.pdf) {
-    const reason = typeof answer.detail === 'string' ? answer.detail : 'It could not be converted.';
+    const reason = typeof answer.detail === 'string' ? t(answer.detail) : t('It could not be converted.');
     throw new DeckError(`${file.name}: ${reason}`);
   }
   const pdf = await (await fetch(`data:application/pdf;base64,${answer.pdf}`)).blob();

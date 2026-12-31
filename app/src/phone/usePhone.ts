@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { gatherAddresses, type FromPhone, type PhoneCommand, type ToPhone } from './messages';
+import { t } from '../languages';
 
 export interface PhoneAddress {
   /** The network, for example "Wi-Fi". */
@@ -66,7 +67,7 @@ export function usePhone(onCommand: (command: PhoneCommand) => void) {
       const link: { addresses: { name: string; address: string }[]; port: number; secret: string } =
         await response.json();
       if (link.addresses.length === 0) {
-        setProblem('This laptop is not on a Wi-Fi network. Join one, or turn on your phone’s hotspot and join that.');
+        setProblem(t('This laptop is not on a Wi-Fi network. Join one, or turn on your phone’s hotspot and join that.'));
         return;
       }
       setAddresses(
@@ -93,7 +94,7 @@ export function usePhone(onCommand: (command: PhoneCommand) => void) {
       };
     } catch (error) {
       console.error(error);
-      setProblem('The phone link needs the Favor Slides program running on this laptop. Start it, then try again.');
+      setProblem(t('The phone link needs the Favor Slides program running on this laptop. Start it, then try again.'));
     }
   }, [answer, dropSound]);
 

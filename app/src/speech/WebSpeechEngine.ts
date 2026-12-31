@@ -1,5 +1,6 @@
 import { isDesktop } from '../desktop';
 import type { SpeechEngine, SpeechEvents } from './SpeechEngine';
+import { t } from '../languages';
 
 // The parts of the Web Speech API we use. Chrome still prefixes the name.
 interface Recognition {
@@ -77,7 +78,7 @@ export class WebSpeechEngine implements SpeechEngine {
     if (!Recognition) {
       this.events.onStatus({
         state: 'blocked',
-        message: 'This browser cannot listen. Open Favor Slides in Chrome to use your voice.',
+        message: t('This browser cannot listen. Open Favor Slides in Chrome to use your voice.'),
       });
       return;
     }
@@ -103,7 +104,7 @@ export class WebSpeechEngine implements SpeechEngine {
     recognition.onerror = ({ error }) => {
       if (BLOCKED[error]) {
         this.close();
-        this.events.onStatus({ state: 'blocked', message: BLOCKED[error] });
+        this.events.onStatus({ state: 'blocked', message: t(BLOCKED[error]) });
       } else if (error === 'network') {
         networkFailed = true;
         this.events.onStatus({ state: 'reconnecting' });
@@ -123,7 +124,7 @@ export class WebSpeechEngine implements SpeechEngine {
       this.close();
       this.events.onStatus({
         state: 'blocked',
-        message: 'The microphone did not start. Turn it on again.',
+        message: t('The microphone did not start. Turn it on again.'),
       });
     }
   }

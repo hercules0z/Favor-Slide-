@@ -33,6 +33,18 @@ the Find box for unusual names.
 
 Keys: arrows, Space, Page Up / Page Down, Home, End, and B for a black screen.
 
+## Languages
+
+`src/languages` has the menus (`fr-menu.ts`) and the spoken commands (`fr.ts`) of each
+language. English texts are the keys of the other menus, and `npm test` fails when a text is
+missing. The spoken commands may use only words that the speech model knows.
+
+English is part of the app. The local server downloads the other speech models when the
+presenter asks, checks them, and keeps them in `.voices`. The addresses and checksums are in
+`scripts/languages.mjs`. French, Spanish and German come from the release `voices-1` of this
+repository, made with `scripts/pack-voice.py`. Arabic comes straight from alphacephei.com,
+because no licence is stated for that file.
+
 ## Train my voice
 
 If Favor mishears you, open **Train my voice** and say each command two or three times.
@@ -80,6 +92,8 @@ Use `none` for normal speech, where nothing should happen. Then run:
 npm run voice-test -- "C:\path\to\folder"
 ```
 
+For another language, download its voice in the app first, then add `fr`, `es`, `de` or `ar`.
+
 It prints each mistake and the share of commands heard correctly. The target is 95%.
 Every speaker must give written consent, and recordings should not be kept in this folder.
 
@@ -111,6 +125,9 @@ $env:FAVOR_POWERPOINT = '1'; npx playwright test powerpoint
 `npm run dev` runs the development version, which shows code changes at once. The phone
 and PowerPoint control work only with `npm start`.
 
+The French test sound was made with [Piper](https://github.com/OHF-Voice/piper1-gpl) and its
+voice `fr_FR-siwis-medium`, from the SIWIS recordings (CC BY 4.0).
+
 ## Put it online
 
 `npm run build` makes `dist/`. Upload it to any static host with HTTPS. PowerPoint
@@ -124,6 +141,7 @@ has no sign-in and no rate limit.
 | Folder | What it does |
 | --- | --- |
 | `src/speech` | Speech engines. `VoskEngine.ts` listens offline, `grammar.ts` lists what it listens for |
+| `src/languages` | Menus and spoken commands in five languages |
 | `src/core` | Command reader, its timing rules, and the slide controller |
 | `src/library` | Saved presentations and PowerPoint upload |
 | `src/pdf` | Opens and draws PDF files |

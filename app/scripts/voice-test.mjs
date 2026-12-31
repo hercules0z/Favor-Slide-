@@ -1,5 +1,6 @@
 // Scores the offline speech engine on recordings.
-// Usage: npm run voice-test -- "C:\path\to\recordings"
+// Usage: npm run voice-test -- "C:\path\to\recordings" [en|fr|es|de|ar]
+// Another language must be downloaded first, in the app started with "npm start".
 //
 // The folder needs a labels.csv with one line for each recording:
 //   file,what was said after the wake phrase
@@ -12,8 +13,9 @@ import path from 'node:path';
 import { chromium } from '@playwright/test';
 import { createServer } from 'vite';
 import { fileURLToPath } from 'node:url';
+import { createLanguages } from './languages.mjs';
 
-const folder = process.argv[2];
+const [, , folder, language = 'en'] = process.argv;
 if (!folder) {
   console.error('Give the folder with the recordings and labels.csv.');
   process.exit(1);
@@ -27,12 +29,21 @@ const rows = (await readFile(path.join(folder, 'labels.csv'), 'utf8'))
   });
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-// Its own cache folder, so it can run beside the development version.
+// Its own cache folder, so it can run beside the development version and other languages.
 const server = await createServer({
   root,
-  cacheDir: 'node_modules/.vite-voice-test',
+  cacheDir: `node_modules/.vite-voice-test-${language}`,
   server: { port: 5199, hmr: false, bypassLock: true },
   logLevel: 'error',
+  plugins: [
+    {
+      name: 'voices',
+      configureServer({ middlewares }) {
+        const answer = createLanguages();
+        middlewares.use('/languages', (request, response) => answer(request, response, request.url.slice(1)));
+      },
+    },
+  ],
 });
 await server.listen();
 const browser = await chromium.launch({ channel: 'chrome' });
@@ -45,7 +56,10 @@ try {
   await page.goto(`${server.resolvedUrls.local[0]}voice-test.html`);
   await page.waitForFunction('window.testRecording');
   const slides = await readFile(path.join(folder, 'slides.txt'), 'utf8').catch(() => '');
-  await page.evaluate((lines) => window.prepare(lines), slides.split(/\r?\n/).filter(Boolean));
+  await page.evaluate((lines) => window.prepare(...lines), [
+    slides.split(/\r?\n/).filter(Boolean),
+    language,
+  ]);
   for (const [i, { file, said }] of rows.entries()) {
     if (i % 10 === 0) console.log(`Recording ${i + 1} of ${rows.length}`);
     const sound = (await readFile(path.join(folder, file))).toString('base64');

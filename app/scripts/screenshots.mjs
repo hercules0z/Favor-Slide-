@@ -74,5 +74,19 @@ await projector.bringToFront();
 await projector.locator('.projector').click();
 await projector.locator('.projector.full').waitFor();
 await take('projector', projector);
+
+const arabic = await browser.newContext({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: 1.5 });
+const other = await arabic.newPage();
+await other.addInitScript(() => {
+  localStorage['favor-slides-settings'] ??= JSON.stringify({ voiceChecked: true });
+});
+await other.goto(`http://localhost:${PORT}/`);
+await other.locator('select.language').selectOption('ar');
+await other.locator('input[type=file]').first().setInputFiles(path.join(app, 'samples/Network security basics.pdf'));
+await other.getByRole('button', { name: 'اعرض Network security basics' }).click();
+await other.locator('.next-slide canvas').waitFor();
+await other.waitForTimeout(1000);
+await take('arabic', other);
+
 await browser.close();
 process.exit(0);

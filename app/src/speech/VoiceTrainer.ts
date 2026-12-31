@@ -1,5 +1,7 @@
-import { matchCommand, readSpeech, toWords, wakeWords } from '../core/commandReader';
-import { COMMANDS } from '../core/phrases';
+import { matchCommand, readSpeech, wakeWords } from '../core/commandReader';
+import { commands } from '../core/phrases';
+import { t } from '../languages';
+import { toWords } from '../languages/voice';
 import { learnFrom, soundsAlike, spoken, tidy, type Learned } from '../core/voiceTraining';
 import { buildGrammar } from './grammar';
 import type { Heard, SpeechStatus } from './SpeechEngine';
@@ -146,7 +148,7 @@ export class VoiceTrainer {
 
   private async hear({ alternatives: [text], isFinal, confidences = [] }: Heard): Promise<void> {
     if (!isFinal || !text || this.state.phase !== 'listening') return;
-    const { say } = COMMANDS[this.state.step];
+    const { say } = commands()[this.state.step];
     this.words.push(text);
     const all = toWords(this.words.join(' '));
     // A pause after "Hey Favor": the command is still coming.
@@ -164,11 +166,11 @@ export class VoiceTrainer {
     const wanted = spoken(say);
     if (command && JSON.stringify(command) !== JSON.stringify(matchCommand(wanted))) {
       this.forgetSpeech();
-      this.change({ hint: 'Favor heard a different command. Please say this one again.' });
+      this.change({ hint: t('Favor heard a different command. Please say this one again.') });
       return;
     }
 
-    this.change({ phase: 'thinking', hint: 'One moment…' });
+    this.change({ phase: 'thinking', hint: t('One moment…') });
     this.writer ??= new SoundReader(openRecognizer(await loadModel()));
     const written = (await this.writer.read(sound)).text;
     if (run !== this.run) return;
@@ -177,7 +179,7 @@ export class VoiceTrainer {
       this.forgetSpeech();
       const isNoise = all.every((word) => word === 'unk');
       this.change({
-        hint: isNoise ? '' : 'That was hard to hear. Say the whole phrase together, or skip it.',
+        hint: isNoise ? '' : t('That was hard to hear. Say the whole phrase together, or skip it.'),
       });
       return;
     }
@@ -188,7 +190,7 @@ export class VoiceTrainer {
     );
     if (isOther) {
       this.forgetSpeech();
-      this.change({ hint: 'That sounded like an earlier command. Please say this one.' });
+      this.change({ hint: t('That sounded like an earlier command. Please say this one.') });
       return;
     }
     if (lesson) this.learned.push(lesson);
@@ -197,14 +199,14 @@ export class VoiceTrainer {
 
   private addTry(sound: Float32Array, understood: boolean): void {
     const { step } = this.state;
-    this.samples.push({ sound, say: COMMANDS[step].say, understood });
+    this.samples.push({ sound, say: commands()[step].say, understood });
     const mine = [...(this.state.tries[step] ?? []), understood];
     const tries = [...this.state.tries];
     tries[step] = mine;
     this.forgetSpeech();
     this.change({
       tries,
-      hint: understood ? 'Heard. Say it once more.' : 'Favor is learning. Say it again the same way.',
+      hint: understood ? t('Heard. Say it once more.') : t('Favor is learning. Say it again the same way.'),
     });
     if (mine.filter(Boolean).length >= CLEAR_TRIES || mine.length >= MOST_TRIES) this.nextStep();
   }
@@ -215,7 +217,7 @@ export class VoiceTrainer {
     const tries = [...this.state.tries];
     tries[step - 1] ??= [];
     this.change({ step, tries, hint: '' });
-    if (step === COMMANDS.length) void this.finish();
+    if (step === commands().length) void this.finish();
   }
 
   private forgetSpeech(): void {

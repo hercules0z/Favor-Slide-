@@ -47,6 +47,10 @@ slides as PDF from PowerPoint and upload that.
 
 ### 4. Try your voice
 
+For French, Spanish, German or Arabic, choose your language at the top right first, then choose
+**Download** in the yellow bar. This needs internet once (40 to 104 MB). English needs no
+download.
+
 1. Upload a presentation under **My slides**.
 2. Open **Voice check** and turn on the microphone.
 3. If Favor mishears you, open **Train my voice**. It takes about three minutes.
@@ -77,6 +81,7 @@ and the folder `%LOCALAPPDATA%\Favor Slides`.
 | --- | --- |
 | “Favor Slides could not start” and a port | Another program uses that port. Restart the laptop and open Favor Slides first |
 | The microphone is blocked | In Windows, open **Settings**, **Privacy & security**, **Microphone**, and allow desktop apps |
+| The voice download did not finish | Check the internet and choose **Download** again |
 | Commands are missed | Move closer to the microphone, then use **Voice check** and **Train my voice** |
 | The projector shows the laptop’s screen | Press **Windows + P** and choose **Extend**, then start the show again |
 | “PowerPoint files need LibreOffice” | Install LibreOffice, or save the slides as PDF |

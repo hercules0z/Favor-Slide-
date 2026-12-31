@@ -5,8 +5,9 @@
  * presenter's "Hey Favor, next slide", the app remembers that those words mean the
  * command. Only words are kept, never sound.
  */
-import { matchCommand, readsAsWake, toWords, wakeWords } from './commandReader';
-import { COMMANDS, NORMAL_SPEECH, OTHER_WORDINGS } from './phrases';
+import { voice } from '../languages';
+import { toWords } from '../languages/voice';
+import { matchCommand, readsAsWake, wakeWords } from './commandReader';
 
 export interface Learned {
   /** Stands for the wake phrase, for the command after it, or for both together. */
@@ -17,24 +18,21 @@ export interface Learned {
 }
 
 /** Words of a phrase as speech engines write them: "5" becomes "five". */
-export const spoken = (say: string) => toWords(say.replace('5', 'five'));
+export const spoken = (say: string) => toWords(say.replace('5', voice().five));
 
-// A learned phrase made only of these would move slides during normal speech.
-const COMMON = new Set(
-  `a about after all also am an and any are as at be because been before but by can come could
-  day did do does down for from get go going good had has have he hello her here hey hi him his
-  how i if im in into is it its just know let like look lord make man many may me more my new no
-  not now of oh okay on one or our out over people please right said say see she so some take
-  than that the their them then there these they thing think this time to two up us very want
-  was way we well were what when where which who will with would yeah yes you your unk`.split(/\s+/),
-);
-const NORMAL = new Set(NORMAL_SPEECH);
-const WORDINGS = [...COMMANDS.map(({ say }) => say), ...OTHER_WORDINGS].map((say) =>
-  spoken(say).join(' '),
-);
+const wordings = () => {
+  const { say, otherWordings } = voice();
+  return [...say, ...otherWordings].map((wording) => spoken(wording).join(' '));
+};
 
-const isUnusual = (words: string[]) =>
-  words.some((word) => !COMMON.has(word)) && !words.includes('unk') && !NORMAL.has(words.join(' '));
+function isUnusual(words: string[]): boolean {
+  const { commonWords, normalSpeech } = voice();
+  return (
+    words.some((word) => word !== 'unk' && !commonWords.includes(word)) &&
+    !words.includes('unk') &&
+    !normalSpeech.includes(words.join(' '))
+  );
+}
 
 const sameCommand = (a: string[], b: string[]) => {
   const command = matchCommand(a);
@@ -69,7 +67,7 @@ export function learnFrom(text: string, say: string, wakePhrase: string): Learne
       heard.length > 0 &&
       isUnusual(heard) &&
       !matchCommand(heard) &&
-      !WORDINGS.some((wording) => `${wording} `.startsWith(`${phrase} `));
+      !wordings().some((wording) => `${wording} `.startsWith(`${phrase} `));
     return isSafe ? { part: 'command', heard: phrase, means: means.join(' ') } : null;
   }
 

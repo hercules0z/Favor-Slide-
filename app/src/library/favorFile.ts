@@ -1,5 +1,6 @@
 import { DeckError } from '../pdf/deck';
 import type { SavedDeck } from './library';
+import { t } from '../languages';
 
 /**
  * A .favor file moves a prepared presentation to another laptop. It holds:
@@ -33,7 +34,7 @@ export async function unpackDeck(file: File): Promise<Details & { pdf: Blob }> {
       pdf: file.slice(start + length, file.size, 'application/pdf'),
     };
   } catch (error) {
-    throw new DeckError(`${file.name} is damaged or is not a Favor Slides file.`, { cause: error });
+    throw new DeckError(t('{name} is damaged or is not a Favor Slides file.', { name: file.name }), { cause: error });
   }
 }
 

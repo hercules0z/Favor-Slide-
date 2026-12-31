@@ -1,6 +1,7 @@
 import type { Settings } from '../settings';
 import type { SpeechStatus } from '../speech/SpeechEngine';
 import { VoiceBars } from './VoiceBars';
+import { t } from '../languages';
 
 interface Props {
   status: SpeechStatus;
@@ -16,14 +17,14 @@ export function MicPanel({ status, level, settings, isPhone, onStart, onStop }: 
   const isOn = status.state !== 'off' && status.state !== 'blocked';
   const isLocal = isPhone || settings.listening === 'laptop';
   return (
-    <section className="panel" aria-label="Microphone">
+    <section className="panel" aria-label={t('Microphone')}>
       <div className="mic-state" data-state={status.state}>
         <VoiceBars level={status.state === 'listening' && isLocal ? level : null} />
         <div>
           <h2>
-            {status.state === 'listening' ? `Say “${settings.wakePhrase}”` : TITLES[status.state]}
+            {status.state === 'listening' ? t('Say “{wake}”', { wake: settings.wakePhrase }) : t(TITLES[status.state])}
           </h2>
-          <p>{isPhone ? 'Your phone is the microphone' : isLocal ? 'Works without internet' : 'Uses the online service'}</p>
+          <p>{isPhone ? t('Your phone is the microphone') : isLocal ? t('Works without internet') : t('Uses the online service')}</p>
         </div>
       </div>
       <MicProblem status={status} />
@@ -33,7 +34,7 @@ export function MicPanel({ status, level, settings, isPhone, onStart, onStop }: 
         className={isOn ? 'button navy' : 'button yellow'}
         onClick={isOn ? onStop : onStart}
       >
-        {isOn ? 'Turn off microphone' : 'Turn on microphone'}
+        {isOn ? t('Turn off microphone') : t('Turn on microphone')}
       </button>
     </section>
   );
@@ -43,8 +44,8 @@ export function MicPanel({ status, level, settings, isPhone, onStart, onStop }: 
 export const MicNotice = ({ settings }: { settings: Settings }) => (
   <p className="mic-notice">
     {settings.listening === 'laptop'
-      ? 'Sound stays on this laptop and is never saved.'
-      : 'While the microphone is on, your browser may send the sound to its speech service to turn it into words. Favor Slides never saves sound.'}
+      ? t('Sound stays on this laptop and is never saved.')
+      : t('While the microphone is on, your browser may send the sound to its speech service to turn it into words. Favor Slides never saves sound.')}
   </p>
 );
 
@@ -52,7 +53,7 @@ export function MicProblem({ status }: { status: SpeechStatus }) {
   if (status.state === 'blocked') return <p role="alert">{status.message}</p>;
   if (status.state !== 'reconnecting') return null;
   return (
-    <p role="alert">The speech service cannot be reached. Trying again. Use the buttons for now.</p>
+    <p role="alert">{t('The speech service cannot be reached. Trying again. Use the buttons for now.')}</p>
   );
 }
 

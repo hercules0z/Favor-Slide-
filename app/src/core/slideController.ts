@@ -1,3 +1,4 @@
+import { t } from '../languages';
 import type { ShowCommand } from './commandReader';
 
 export interface Outcome {
@@ -45,12 +46,12 @@ export class SlideController implements ShowControl {
     const { slide, black } = this.showing;
     switch (command.type) {
       case 'next':
-        return slide === this.total ? unchanged('This is the last slide') : this.moveTo(slide + 1);
+        return slide === this.total ? unchanged(t('This is the last slide')) : this.moveTo(slide + 1);
       case 'back':
-        return slide === 1 ? unchanged('This is the first slide') : this.moveTo(slide - 1);
+        return slide === 1 ? unchanged(t('This is the first slide')) : this.moveTo(slide - 1);
       case 'goto':
         return command.slide < 1 || command.slide > this.total
-          ? unchanged(`There is no slide ${command.slide}`)
+          ? unchanged(t('There is no slide {n}', { n: command.slide }))
           : this.moveTo(command.slide);
       case 'first':
         return this.moveTo(1);
@@ -58,12 +59,12 @@ export class SlideController implements ShowControl {
         return this.moveTo(this.total);
       case 'black':
         return black
-          ? unchanged('The screen is already black')
-          : this.change({ black: true }, 'Screen is black');
+          ? unchanged(t('The screen is already black'))
+          : this.change({ black: true }, t('Screen is black'));
       case 'resume':
         return black
-          ? this.change({ black: false }, `Back on slide ${slide}`)
-          : unchanged('The slide is already showing');
+          ? this.change({ black: false }, t('Back on slide {n}', { n: slide }))
+          : unchanged(t('The slide is already showing'));
       case 'timer':
       case 'stop-timer': {
         const { countdownEnds, outcome } = runCountdown(command, this.showing.countdownEnds);
@@ -75,9 +76,9 @@ export class SlideController implements ShowControl {
   /** Moving to a slide also brings back a black screen. */
   private moveTo(slide: number): Outcome {
     if (slide === this.showing.slide && !this.showing.black) {
-      return unchanged(`Already on slide ${slide}`);
+      return unchanged(t('Already on slide {n}', { n: slide }));
     }
-    return this.change({ slide, black: false }, `Moved to slide ${slide}`);
+    return this.change({ slide, black: false }, t('Moved to slide {n}', { n: slide }));
   }
 
   private change(change: Partial<Showing>, message: string): Outcome {
@@ -96,14 +97,14 @@ export function runCountdown(
     const { minutes } = command;
     return {
       countdownEnds: Date.now() + minutes * 60_000,
-      outcome: { changed: true, message: `Started a ${minutes}-minute timer` },
+      outcome: { changed: true, message: t('Started a {n}-minute timer', { n: minutes }) },
     };
   }
   return {
     countdownEnds: null,
     outcome: countdownEnds
-      ? { changed: true, message: 'Timer stopped' }
-      : unchanged('There is no timer to stop'),
+      ? { changed: true, message: t('Timer stopped') }
+      : unchanged(t('There is no timer to stop')),
   };
 }
 

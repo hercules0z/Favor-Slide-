@@ -1,4 +1,5 @@
-import { toWords } from './commandReader';
+import { t, voice } from '../languages';
+import { plain, toWords } from '../languages/voice';
 
 export interface SlideText {
   title: string;
@@ -11,36 +12,26 @@ export interface Match {
   title: string;
 }
 
-const SMALL_WORDS = new Set(
-  ('a an and are as at be but by can do for from had has have how i in is it its my of on or our ' +
-    'so that the their them then they this to was we what when where which who will with you your ' +
-    'slide slides about unk').split(' '),
-);
-
-/** Lets "firewall" find "firewalls", and "policy" find "policies". */
-function stem(word: string): string {
-  if (word.length > 4 && word.endsWith('ies')) return `${word.slice(0, -3)}y`;
-  if (word.length > 4 && /(?:s|x|ch|sh)es$/.test(word)) return word.slice(0, -2);
-  if (word.length > 3 && word.endsWith('s') && !word.endsWith('ss')) return word.slice(0, -1);
-  return word;
-}
-
-const topicWordsOf = (text: string) => toWords(text).filter((word) => !SMALL_WORDS.has(word));
+const topicWordsOf = (text: string) => {
+  const { smallWords } = voice();
+  return toWords(text).filter((word) => word !== 'unk' && !smallWords.includes(word));
+};
+const root = (word: string) => plain(voice().stem(word));
 
 /**
  * Finds the slides that hold the most words of the topic. One result can be shown
  * at once. Several must be offered to the presenter.
  */
 export function findSlides(topic: string, slides: SlideText[]): Match[] {
-  const wanted = [...new Set(topicWordsOf(topic).map(stem))];
+  const wanted = [...new Set(topicWordsOf(topic).map(root))];
   if (wanted.length === 0) return [];
 
   const count = (text: string) => {
-    const words = new Set(toWords(text).map(stem));
+    const words = new Set(toWords(text).map(root));
     return wanted.filter((word) => words.has(word)).length;
   };
   const scored = slides.map(({ title, text }, i) => ({
-    match: { slide: i + 1, title: title || `Slide ${i + 1}` },
+    match: { slide: i + 1, title: title || t('Slide {n}', { n: i + 1 }) },
     inText: count(text),
     inTitle: count(title),
   }));
@@ -62,7 +53,7 @@ export function collectTopicWords(slides: SlideText[]): string[] {
       // The engine knows words, not digits, and short scraps cause mistakes.
       if (word.length < 3 || /\d/.test(word)) continue;
       words.add(word);
-      words.add(stem(word));
+      words.add(voice().stem(word));
     }
   }
   return [...words].slice(0, MOST_WORDS);

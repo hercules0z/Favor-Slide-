@@ -13,6 +13,8 @@ See the **[installation guide](INSTALL.md)** for the first start, updates and he
 ## What it does
 
 - **Voice commands** for moving, finding a slide by its topic, a black screen and timers
+- **Five languages:** English, French, Spanish, German and Arabic, for the menus and the voice
+  commands
 - **Works without internet.** Listening happens on the laptop, and sound is never saved
 - **Train my voice**, for when Favor mishears you
 - **Your phone** as a wireless microphone and remote
@@ -28,6 +30,25 @@ See the **[installation guide](INSTALL.md)** for the first start, updates and he
 | show the slide about firewalls | Finds a slide by its words |
 | black screen, resume | Hides and shows the slide |
 | start a 5-minute timer, stop the timer | Shows a countdown |
+
+### In other languages
+
+Choose the language at the top of the app. The menus change at once, and Arabic runs from
+right to left. For voice commands, choose **Download** once. After that they work without
+internet too.
+
+| | Say | Next slide | Go to a slide | Black screen | Download |
+| --- | --- | --- | --- | --- | --- |
+| **Français** | Dis Favor | diapo suivante | va à la diapo 5 | écran noir | 42 MB |
+| **Español** | Oye Favor | siguiente diapositiva | ve a la diapositiva 5 | pantalla negra | 40 MB |
+| **Deutsch** | Okay Favor | nächste Folie | gehe zu Folie 5 | schwarzer Bildschirm | 47 MB |
+| **العربية** | مرحبا فيفر | الشريحة التالية | اذهب إلى الشريحة 5 | شاشة سوداء | 104 MB |
+
+The app shows every command in your language. These languages are new: they were tested only
+with computer voices, and native speakers have not checked the texts yet. If something sounds
+wrong, please [tell us](https://github.com/hercules0z/Favor-Slide-/issues).
+
+![The presenter’s screen in Arabic](docs/screenshots/arabic.png)
 
 ## Screenshots
 

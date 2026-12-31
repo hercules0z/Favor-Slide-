@@ -1,8 +1,7 @@
 import type { Heard } from '../speech/SpeechEngine';
 import type { Learned } from './voiceTraining';
-import {
-  DEFAULT_WAKE_PHRASE, readSpeech, type Command, type Segment,
-} from './commandReader';
+import { voice } from '../languages';
+import { readSpeech, type Command, type Segment } from './commandReader';
 
 export interface ListenerEvents {
   /** A command was heard. Fires once for each time it is spoken. */
@@ -49,8 +48,7 @@ function canGrow(command: Command, rest: string[]): boolean {
     rest.length === 1 ||
     command.type === 'goto' ||
     command.type === 'find' ||
-    phrase === 'go back' ||
-    phrase === 'show the slide'
+    voice().canGrow.includes(phrase)
   );
 }
 
@@ -76,7 +74,7 @@ export class CommandListener {
     options: Partial<ListenerOptions> = {},
   ) {
     this.options = {
-      wakePhrase: DEFAULT_WAKE_PHRASE,
+      wakePhrase: voice().wakePhrase,
       minConfidence: 0,
       useGuesses: true,
       learned: [],

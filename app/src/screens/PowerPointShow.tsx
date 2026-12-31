@@ -4,6 +4,7 @@ import {
   type PowerPointSlide, type PowerPointState,
 } from '../show/powerPointControl';
 import { ShowView } from './ShowView';
+import { t } from '../languages';
 
 const EMPTY: PowerPointState = { status: 'no-powerpoint' };
 
@@ -33,7 +34,7 @@ export function PowerPointShow({ onEnd }: { onEnd(): void }) {
       await startShow();
       setShow((before) => before ?? { slides, control: new PowerPointControl(slides.length) });
     } catch (error) {
-      setProblem(error instanceof Error ? error.message : 'PowerPoint did not start the show.');
+      setProblem(error instanceof Error ? t(error.message) : t('PowerPoint did not start the show.'));
     }
     setStarting(false);
   };
@@ -51,7 +52,7 @@ export function PowerPointShow({ onEnd }: { onEnd(): void }) {
             key={isCurrent ? 'current' : slide}
             className="slide-picture"
             src={pictureUrl(slide)}
-            alt={`Slide ${slide}`}
+            alt={t('Slide {n}', { n: slide })}
           />
         )}
         onEnd={() => {
@@ -62,10 +63,10 @@ export function PowerPointShow({ onEnd }: { onEnd(): void }) {
         {state.status !== 'showing' && (
           <section className="panel">
             <h2>PowerPoint</h2>
-            <p>The show is not running in PowerPoint.</p>
+            <p>{t('The show is not running in PowerPoint.')}</p>
             {problem && <p role="alert">{problem}</p>}
             <button type="button" className="button white" disabled={starting} onClick={() => void start()}>
-              Start it again
+              {t('Start it again')}
             </button>
           </section>
         )}
@@ -76,22 +77,21 @@ export function PowerPointShow({ onEnd }: { onEnd(): void }) {
   const isReady = state.status === 'ready' || state.status === 'showing';
   return (
     <div className="presenter connect">
-      <h1>Present in PowerPoint</h1>
-      <p>PowerPoint shows the slides, with their animations and videos. Favor listens and moves them.</p>
+      <h1>{t('Present in PowerPoint')}</h1>
+      <p>{t('PowerPoint shows the slides, with their animations and videos. Favor listens and moves them.')}</p>
       {isHelperHere === false ? (
         <p role="alert">
-          PowerPoint cannot be reached. This needs Windows, and the Favor Slides program running on
-          this laptop.
+          {t('PowerPoint cannot be reached. This needs Windows, and the Favor Slides program running on this laptop.')}
         </p>
       ) : (
         <p role="status" className={isReady ? 'connect-state ready' : 'connect-state'}>
-          {isReady ? `Ready: ${state.name}, ${state.total} slides` : ADVICE[state.status]}
+          {isReady ? t('Ready: {name}, {total} slides', { name: state.name ?? '', total: state.total ?? 0 }) : t(ADVICE[state.status])}
         </p>
       )}
       {problem && <p role="alert">{problem}</p>}
       <div className="back-next">
         <button type="button" className="button navy" onClick={onEnd}>
-          Back to my slides
+          {t('Back to my slides')}
         </button>
         <button
           type="button"
@@ -99,7 +99,7 @@ export function PowerPointShow({ onEnd }: { onEnd(): void }) {
           disabled={!isReady || !isHelperHere || starting}
           onClick={() => void start()}
         >
-          {starting ? 'Starting…' : 'Start the show'}
+          {starting ? t('Starting…') : t('Start the show')}
         </button>
       </div>
     </div>

@@ -1,6 +1,8 @@
 import { isDesktop } from '../desktop';
 import type { SpeechEngine, SpeechEvents } from './SpeechEngine';
 import { loadModel, openRecognizer, SAMPLE_RATE, type Recognizer } from './voskModel';
+import { getLanguage, t } from '../languages';
+import { isVoiceMissing } from './voices';
 
 /** Listens on the laptop itself. No internet, and no sound leaves the computer. */
 export class VoskEngine implements SpeechEngine {
@@ -44,6 +46,7 @@ export class VoskEngine implements SpeechEngine {
     if (!sound) return;
     if (this.phoneSound) this.keepFlowing(this.phoneSound);
 
+    if (await isVoiceMissing(getLanguage())) throw new VoiceMissing();
     const model = await loadModel();
     if (run !== this.run) return;
     const recognizer = openRecognizer(model, this.grammar);
@@ -79,7 +82,7 @@ export class VoskEngine implements SpeechEngine {
       this.close();
       this.events.onStatus({
         state: 'blocked',
-        message: 'The microphone was disconnected. Check it, then turn it on again.',
+        message: t('The microphone was disconnected. Check it, then turn it on again.'),
       });
     };
     return microphone;
@@ -119,6 +122,9 @@ export class VoskEngine implements SpeechEngine {
   }
 }
 
+/** The presenter has not downloaded this language yet. */
+class VoiceMissing extends Error {}
+
 /** Speech is quiet as a number, so stretch it to fill the scale. */
 function loudness(sound: Float32Array): number {
   let sum = 0;
@@ -127,18 +133,21 @@ function loudness(sound: Float32Array): number {
 }
 
 function explain(error: unknown): string {
+  if (error instanceof VoiceMissing) {
+    return t('Voice commands in this language are not on this laptop yet. Download them under My slides.');
+  }
   const name = error instanceof DOMException ? error.name : '';
   if (name === 'NotAllowedError' && isDesktop) {
-    return 'Windows blocked the microphone. Open Settings, Privacy & security, Microphone, and allow desktop apps. Then turn it on again.';
+    return t('Windows blocked the microphone. Open Settings, Privacy & security, Microphone, and allow desktop apps. Then turn it on again.');
   }
   if (name === 'NotAllowedError') {
-    return 'The browser blocked the microphone. Allow it from the icon beside the web address, then turn it on again.';
+    return t('The browser blocked the microphone. Allow it from the icon beside the web address, then turn it on again.');
   }
   if (name === 'NotFoundError') {
-    return 'No microphone was found. Plug one in, then turn it on again.';
+    return t('No microphone was found. Plug one in, then turn it on again.');
   }
   if (name === 'NotReadableError') {
-    return 'Another app may be using the microphone. Close it, then turn this on again.';
+    return t('Another app may be using the microphone. Close it, then turn this on again.');
   }
-  return 'Listening could not start. Reload the page and try again. The buttons still work.';
+  return t('Listening could not start. Reload the page and try again. The buttons still work.');
 }

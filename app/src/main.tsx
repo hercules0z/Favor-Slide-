@@ -10,13 +10,15 @@ import { Home } from './screens/Home';
 import { PowerPointShow } from './screens/PowerPointShow';
 import { Presenter } from './screens/Presenter';
 import { Projector } from './screens/Projector';
+import { VoiceDownload } from './screens/VoiceDownload';
 import { VoiceCheck } from './screens/VoiceCheck';
 import { VoiceTraining } from './screens/VoiceTraining';
 import { useSettings } from './settings';
+import { t } from './languages';
 import { readProjectorShowId } from './show/link';
 
 function App() {
-  const { voiceChecked } = useSettings();
+  const { language, voiceChecked } = useSettings();
   const [screen, setScreen] = useState<Tab | 'present' | 'powerpoint'>('slides');
   const [deck, setDeck] = useState<SavedDeck | null>(null);
   const [decks, setDecks] = useState<SavedDeck[] | null>(null);
@@ -54,6 +56,7 @@ function App() {
   return (
     <div className="app">
       <AppHeader current={screen} onChoose={openTab} />
+      <VoiceDownload language={language} />
       {screen === 'slides' && (
         <Home
           decks={decks}
@@ -65,12 +68,13 @@ function App() {
       )}
       {screen === 'check' && (
         <VoiceCheck
+          key={language}
           deckName={deck?.name ?? null}
           onHome={goHome}
           onPresent={() => setScreen('present')}
         />
       )}
-      {screen === 'train' && <VoiceTraining onDone={goHome} />}
+      {screen === 'train' && <VoiceTraining key={language} onDone={goHome} />}
       {screen === 'choose' && (
         <ChooseDeck
           decks={decks}
@@ -84,7 +88,7 @@ function App() {
 }
 
 const showId = readProjectorShowId();
-if (showId) document.title = 'Favor Slides projector';
+if (showId) document.title = t('Favor Slides projector');
 else void saveForOffline();
 
 createRoot(document.getElementById('root')!).render(

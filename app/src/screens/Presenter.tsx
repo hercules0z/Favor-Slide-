@@ -7,6 +7,7 @@ import { SlideView } from '../pdf/SlideView';
 import { useDeck } from '../pdf/useDeck';
 import { useProjector } from '../show/useProjector';
 import { ShowView } from './ShowView';
+import { t } from '../languages';
 
 interface Props {
   saved: SavedDeck;
@@ -37,10 +38,10 @@ export function Presenter({ saved, onEnd }: Props) {
   if (deck && texts) return <DeckShow deck={deck} texts={texts} saved={saved} onEnd={onEnd} />;
   return (
     <div className="presenter">
-      <p>{problem ?? 'Opening your slides…'}</p>
+      <p>{problem ?? t('Opening your slides…')}</p>
       {problem && (
         <button type="button" className="button white" onClick={onEnd}>
-          Back to my slides
+          {t('Back to my slides')}
         </button>
       )}
     </div>
@@ -87,14 +88,14 @@ function DeckShow({ deck, texts, saved, onEnd }: Props & { deck: Deck; texts: Sl
     >
       {projector.state !== 'open' && (
         <section className="panel">
-          <h2>Projector</h2>
+          <h2>{t('Projector')}</h2>
           <p>
             {projector.state === 'blocked'
-              ? 'The browser blocked the projector window. Open it here.'
-              : 'The projector window is closed.'}
+              ? t('The browser blocked the projector window. Open it here.')
+              : t('The projector window is closed.')}
           </p>
           <button type="button" className="button white" onClick={projector.open}>
-            Open projector window
+            {t('Open projector window')}
           </button>
         </section>
       )}

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { gatherAddresses, type FromPhone, type PhoneCommand, type ShowState, type ToPhone } from './messages';
+import { isLanguage, setLanguage, t } from '../languages';
 
 type Mic = 'off' | 'starting' | 'on';
 
@@ -43,7 +44,10 @@ export function Phone({ secret }: { secret: string }) {
     };
     events.onmessage = ({ data }) => {
       const message: ToPhone = JSON.parse(data);
-      if (message.type === 'state') setShow(message);
+      if (message.type === 'state') {
+        if (isLanguage(message.language)) setLanguage(message.language);
+        setShow(message);
+      }
       else if (message.type === 'answer') {
         void connection.current?.setRemoteDescription({ type: 'answer', sdp: message.sdp });
       } else {
@@ -76,7 +80,7 @@ export function Phone({ secret }: { secret: string }) {
         if (peer.connectionState === 'connected') setMic('on');
         if (peer.connectionState === 'failed') {
           stopMic();
-          setProblem('The sound cannot reach the laptop on this Wi-Fi. The buttons still work.');
+          setProblem(t('The sound cannot reach the laptop on this Wi-Fi. The buttons still work.'));
         }
       };
       await peer.setLocalDescription(await peer.createOffer());
@@ -86,8 +90,8 @@ export function Phone({ secret }: { secret: string }) {
       stopMic();
       setProblem(
         error instanceof DOMException && error.name === 'NotAllowedError'
-          ? 'The phone blocked the microphone. Allow it for this page, then try again.'
-          : 'The microphone did not start. Try again. The buttons still work.',
+          ? t('The phone blocked the microphone. Allow it for this page, then try again.')
+          : t('The microphone did not start. Try again. The buttons still work.'),
       );
     }
   };
@@ -100,15 +104,15 @@ export function Phone({ secret }: { secret: string }) {
   const press = (type: PhoneCommand['type']) => {
     setProblem('');
     send({ type: 'command', command: { type } }).catch(() =>
-      setProblem('The laptop did not answer. Check the Wi-Fi.'),
+      setProblem(t('The laptop did not answer. Check the Wi-Fi.')),
     );
   };
 
   if (link === 'closed' || !secret) {
     return (
       <main className="phone">
-        <h1>This phone is not connected</h1>
-        <p>On the laptop, choose Connect a phone, then point the camera at the new code.</p>
+        <h1>{t('This phone is not connected')}</h1>
+        <p>{t('On the laptop, choose Connect a phone, then point the camera at the new code.')}</p>
       </main>
     );
   }
@@ -120,11 +124,11 @@ export function Phone({ secret }: { secret: string }) {
         <p>
           {link === 'joined'
             ? show
-              ? `Connected. Slide ${show.slide} of ${show.total}`
-              : 'Connected to your laptop'
+              ? t('Connected. Slide {n} of {total}', { n: show.slide, total: show.total })
+              : t('Connected to your laptop')
             : link === 'lost'
-              ? 'Connection lost. Trying again…'
-              : 'Connecting…'}
+              ? t('Connection lost. Trying again…')
+              : t('Connecting…')}
         </p>
       </header>
 
@@ -144,7 +148,7 @@ export function Phone({ secret }: { secret: string }) {
           </g>
         </svg>
         <div role="status">
-          <p className="phone-said">{show?.said ?? 'Ready'}</p>
+          <p className="phone-said">{show?.said ?? t('Ready')}</p>
           <p className={show?.acted ? 'phone-did acted' : 'phone-did'}>{show?.did}</p>
         </div>
       </div>
@@ -153,10 +157,10 @@ export function Phone({ secret }: { secret: string }) {
         {problem && <p role="alert">{problem}</p>}
         <div>
           <button type="button" className="button navy big" onClick={() => press('back')}>
-            Back
+            {t('Back')}
           </button>
           <button type="button" className="button white big" onClick={() => press('next')}>
-            Next
+            {t('Next')}
           </button>
         </div>
         <div>
@@ -165,7 +169,7 @@ export function Phone({ secret }: { secret: string }) {
             className="button navy"
             onClick={() => press(show?.black ? 'resume' : 'black')}
           >
-            {show?.black ? 'Resume' : 'Black screen'}
+            {show?.black ? t('Resume') : t('Black screen')}
           </button>
           <button
             type="button"
@@ -173,11 +177,11 @@ export function Phone({ secret }: { secret: string }) {
             disabled={mic === 'starting'}
             onClick={mic === 'on' ? mute : () => void startMic()}
           >
-            {mic === 'on' ? 'Mute Favor' : mic === 'starting' ? 'Starting…' : 'Use microphone'}
+            {mic === 'on' ? t('Mute Favor') : mic === 'starting' ? t('Starting…') : t('Use microphone')}
           </button>
         </div>
         <p className="phone-note">
-          The sound goes only to your laptop and is never saved. Keep this page open.
+          {t('The sound goes only to your laptop and is never saved. Keep this page open.')}
         </p>
       </div>
     </main>

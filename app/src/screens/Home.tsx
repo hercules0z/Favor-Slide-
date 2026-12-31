@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
-import { COMMANDS, quotePhrase, SEARCH_EXAMPLE } from '../core/phrases';
+import { commands, quotePhrase } from '../core/phrases';
 import { isConverterLocal } from '../library/convert';
 import { downloadDeck } from '../library/favorFile';
 import { prepareDeck, removeDeck, saveDeck, type SavedDeck } from '../library/library';
@@ -8,6 +8,7 @@ import { DeckError } from '../pdf/deck';
 import { useSettings } from '../settings';
 import { DeckPreview } from './DeckPreview';
 import { PowerPointOffer } from './PowerPointOffer';
+import { t, voice } from '../languages';
 
 interface Props {
   /** Null while they are being read. */
@@ -52,13 +53,13 @@ export function Home({ decks, setDecks, isUnreadable, onPowerPoint, onPresent }:
         await saveDeck(deck).catch((error) => {
           console.error(error);
           addProblem(
-            `${deck.name} is ready, but could not be saved. It will be gone when you close this page.`,
+            t('{name} is ready, but could not be saved. It will be gone when you close this page.', { name: deck.name }),
           );
         });
       } catch (error) {
         console.error(error);
         addProblem(
-          error instanceof DeckError ? error.message : `${file.name} could not be opened.`,
+          error instanceof DeckError ? error.message : t('{name} could not be opened.', { name: file.name }),
         );
       }
     }
@@ -66,7 +67,7 @@ export function Home({ decks, setDecks, isUnreadable, onPowerPoint, onPresent }:
   };
 
   const remove = async (deck: SavedDeck) => {
-    if (!confirm(`Remove “${deck.name}” from this laptop? Your original file is not touched.`)) return;
+    if (!confirm(t('Remove “{name}” from this laptop? Your original file is not touched.', { name: deck.name }))) return;
     await removeDeck(deck.id);
     setDecks((before) => before?.filter(({ id }) => id !== deck.id) ?? null);
   };
@@ -74,7 +75,7 @@ export function Home({ decks, setDecks, isUnreadable, onPowerPoint, onPresent }:
   return (
     <div className="home">
       <main>
-        <h1>Upload your slides. Then just talk.</h1>
+        <h1>{t('Upload your slides. Then just talk.')}</h1>
 
         <div className="home-columns">
           <section
@@ -88,11 +89,11 @@ export function Home({ decks, setDecks, isUnreadable, onPowerPoint, onPresent }:
           >
             <UploadPicture />
             <div>
-              <h2>Drop a presentation here</h2>
+              <h2>{t('Drop a presentation here')}</h2>
               <p>
                 {isConverterLocal
-                  ? 'PowerPoint or PDF. Your file stays on this laptop.'
-                  : 'PDF files stay on this laptop. PowerPoint files are sent to our converter over a secure connection and deleted there straight after.'}
+                  ? t('PowerPoint or PDF. Your file stays on this laptop.')
+                  : t('PDF files stay on this laptop. PowerPoint files are sent to our converter over a secure connection and deleted there straight after.')}
               </p>
             </div>
             <button
@@ -101,7 +102,7 @@ export function Home({ decks, setDecks, isUnreadable, onPowerPoint, onPresent }:
               disabled={opening !== null}
               onClick={() => input.current?.click()}
             >
-              {opening ? 'Preparing slides…' : 'Choose a file'}
+              {opening ? t('Preparing slides…') : t('Choose a file')}
             </button>
             <input
               ref={input}
@@ -109,7 +110,7 @@ export function Home({ decks, setDecks, isUnreadable, onPowerPoint, onPresent }:
               accept=".pdf,.pptx,.favor,application/pdf"
               multiple
               hidden
-              aria-label="Presentation file"
+              aria-label={t('Presentation file')}
               onChange={(event) => {
                 void addFiles([...(event.target.files ?? [])]);
                 // Lets the same file be chosen again.
@@ -118,7 +119,7 @@ export function Home({ decks, setDecks, isUnreadable, onPowerPoint, onPresent }:
             />
             <div role="alert" className="problems">
               {isUnreadable && (
-                <p>Saved presentations could not be read. You can still upload and present.</p>
+                <p>{t('Saved presentations could not be read. You can still upload and present.')}</p>
               )}
               {problems.map((problem, i) => (
                 <p key={i}>{problem}</p>
@@ -127,7 +128,7 @@ export function Home({ decks, setDecks, isUnreadable, onPowerPoint, onPresent }:
           </section>
 
           <section className="decks">
-            <h2>Ready to present</h2>
+            <h2>{t('Ready to present')}</h2>
             {decks?.map((deck) => (
               <article key={deck.id}>
                 <div className="thumb">
@@ -135,51 +136,48 @@ export function Home({ decks, setDecks, isUnreadable, onPowerPoint, onPresent }:
                 </div>
                 <div className="deck-name">
                   <h3>{deck.name}</h3>
-                  <p>
-                    {deck.total} {deck.total === 1 ? 'slide' : 'slides'}, {deck.from}
-                  </p>
+                  <p>{countSlides(deck)}</p>
                   <div className="deck-links">
                     <button
                       type="button"
                       className="link"
-                      aria-label={`Look through ${deck.name}`}
+                      aria-label={t('Look through {name}', { name: deck.name })}
                       onClick={() => setPreviewing(deck)}
                     >
-                      {deck.from === 'PowerPoint' ? 'Check the slides' : 'Look through'}
+                      {deck.from === 'PowerPoint' ? t('Check the slides') : t('Look through')}
                     </button>
                     <button
                       type="button"
                       className="link"
-                      aria-label={`Save ${deck.name} to a file`}
-                      title="To open it in Favor Slides on another laptop"
+                      aria-label={t('Save {name} to a file', { name: deck.name })}
+                      title={t('To open it in Favor Slides on another laptop')}
                       onClick={() => downloadDeck(deck)}
                     >
-                      Save to a file
+                      {t('Save to a file')}
                     </button>
                     <button
                       type="button"
                       className="link"
-                      aria-label={`Remove ${deck.name}`}
+                      aria-label={t('Remove {name}', { name: deck.name })}
                       onClick={() => void remove(deck)}
                     >
-                      Remove
+                      {t('Remove')}
                     </button>
                   </div>
                 </div>
                 <button
                   type="button"
                   className="button light"
-                  aria-label={`Present ${deck.name}`}
+                  aria-label={t('Present {name}', { name: deck.name })}
                   onClick={() => onPresent(deck)}
                 >
-                  Present
+                  {t('Present')}
                 </button>
               </article>
             ))}
             {decks?.length === 0 && (
               <p className="quiet">
-                Your presentations will show here once you upload them. They are saved on this
-                laptop.
+                {t('Your presentations will show here once you upload them. They are saved on this laptop.')}
               </p>
             )}
             <PowerPointOffer onPowerPoint={onPowerPoint} />
@@ -187,12 +185,12 @@ export function Home({ decks, setDecks, isUnreadable, onPowerPoint, onPresent }:
         </div>
 
         <section>
-          <h2>What you can say</h2>
+          <h2>{t('What you can say')}</h2>
           <ul className="phrases">
-            {COMMANDS.map(({ say }) => (
+            {commands().map(({ say }) => (
               <li key={say}>{quotePhrase(wakePhrase, say)}</li>
             ))}
-            <li>{quotePhrase(wakePhrase, SEARCH_EXAMPLE)}</li>
+            <li>{quotePhrase(wakePhrase, voice().searchExample)}</li>
           </ul>
         </section>
       </main>
@@ -200,6 +198,9 @@ export function Home({ decks, setDecks, isUnreadable, onPowerPoint, onPresent }:
     </div>
   );
 }
+
+export const countSlides = ({ total, from }: SavedDeck) =>
+  t(total === 1 ? '1 slide, {from}' : '{total} slides, {from}', { total, from });
 
 const UploadPicture = () => (
   <svg width="230" height="128" viewBox="0 0 230 128" aria-hidden="true">
