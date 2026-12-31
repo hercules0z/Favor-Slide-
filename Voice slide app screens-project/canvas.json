@@ -1,0 +1,53 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 860,
+      "title": "1. Home: upload your slides",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "MicCheck.dc.html",
+      "x": 1360,
+      "y": 0,
+      "w": 1280,
+      "h": 860,
+      "title": "2. Voice check: it learns how you speak",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Presenter.dc.html",
+      "x": 0,
+      "y": 980,
+      "w": 1280,
+      "h": 916,
+      "title": "3. Presenting: what you see on the laptop",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Audience.dc.html",
+      "x": 1360,
+      "y": 980,
+      "w": 1280,
+      "h": 720,
+      "title": "4. What the class sees on the projector"
+    },
+    {
+      "file": "Phone.dc.html",
+      "x": 2720,
+      "y": 980,
+      "w": 390,
+      "h": 844,
+      "title": "5. Your phone as the microphone"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}

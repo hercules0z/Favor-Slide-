@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your phone as the microphone</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0E1A33; color: #FFFFFF; font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 16px; line-height: 1.4; padding: 56px 24px 32px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px">
+<div>
+<h1 style="margin: 0; font-size: 22px; line-height: 1.2; font-weight: 700">Network security basics</h1>
+<p style="margin: 6px 0 0; color: #AFBEDC">Connected to your laptop</p>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center">
+<svg width="220" height="196" viewBox="0 0 220 196" role="img" aria-label="Phone is listening"><path d="M22 0h176a22 22 0 0 1 22 22v118a22 22 0 0 1-22 22H76l-34 34v-34H22a22 22 0 0 1-22-22V22A22 22 0 0 1 22 0z" fill="#F7B92B"></path><g fill="#14264A"><rect x="46" y="66" width="12" height="30" rx="6"></rect><rect x="70" y="48" width="12" height="66" rx="6"></rect><rect x="94" y="34" width="12" height="94" rx="6"></rect><rect x="118" y="52" width="12" height="58" rx="6"></rect><rect x="142" y="42" width="12" height="78" rx="6"></rect><rect x="166" y="68" width="12" height="26" rx="6"></rect></g></svg>
+<div>
+<div style="font-size: 26px; line-height: 1.2; font-weight: 800; letter-spacing: -0.02em">“Hey Favor, show the slide about firewalls”</div>
+<div style="margin-top: 8px; font-size: 18px; color: #F7B92B; font-weight: 600">Found it on slide 4</div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; gap: 12px">
+<button type="button" style="flex: 1; min-height: 76px; border: 0; border-radius: 16px; background: #223662; color: #FFFFFF; font-size: 20px; font-weight: 700">Back</button>
+<button type="button" style="flex: 1; min-height: 76px; border: 0; border-radius: 16px; background: #FFFFFF; color: #14264A; font-size: 20px; font-weight: 700">Next</button>
+</div>
+<div style="display: flex; gap: 12px">
+<button type="button" style="flex: 1; min-height: 52px; border: 0; border-radius: 14px; background: #223662; color: #FFFFFF; font-size: 16px; font-weight: 700">Black screen</button>
+<button type="button" style="flex: 1; min-height: 52px; border: 0; border-radius: 14px; background: #223662; color: #FFFFFF; font-size: 16px; font-weight: 700">Mute Favor</button>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

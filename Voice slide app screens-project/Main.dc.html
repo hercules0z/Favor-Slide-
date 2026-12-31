@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home: upload your slides</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#14264A}a:hover{color:#2F5BD0}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 860px; box-sizing: border-box; background: #EEF2F7; color: #14264A; font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 16px; line-height: 1.45">
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; max-width: 1280px; margin: 0 auto; box-sizing: border-box; padding: 20px 48px">
+<div style="display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 800; letter-spacing: -0.02em">
+<svg width="34" height="30" viewBox="0 0 34 30" aria-hidden="true"><path d="M3 2h28v19H15l-7 7v-7H3z" fill="#F7B92B"></path><path d="M13 7l8 4.5-8 4.5z" fill="#14264A"></path></svg>
+<span>Favor Slides</span>
+</div>
+<nav style="display: flex; flex-wrap: wrap; gap: 8px 28px; font-weight: 600">
+<a href="Main.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; box-shadow: inset 0 -3px 0 #F7B92B">My slides</a>
+<a href="MicCheck.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; text-decoration: none">Voice check</a>
+<a href="Presenter.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; text-decoration: none">Present</a>
+</nav>
+</header>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 20px 48px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 36px">
+<h1 style="margin: 0; font-size: 52px; line-height: 1.05; font-weight: 800; letter-spacing: -0.035em; max-width: 760px; text-wrap: balance">Upload your slides. Then just talk.</h1>
+
+<div style="display: flex; flex-wrap: wrap; gap: 28px; align-items: stretch">
+<section style="flex: 1 1 400px; min-width: 0; box-sizing: border-box; background: #14264A; color: #FFFFFF; border-radius: 20px; padding: 36px; display: flex; flex-direction: column; justify-content: space-between; gap: 28px">
+<svg width="230" height="128" viewBox="0 0 230 128" role="img" aria-label="Slides being dropped into the app">
+<rect x="58" y="6" width="150" height="86" rx="6" fill="#34508C" transform="rotate(7 133 49)"></rect>
+<rect x="36" y="16" width="150" height="86" rx="6" fill="#6E8DD0" transform="rotate(2 111 59)"></rect>
+<rect x="10" y="28" width="150" height="86" rx="6" fill="#FFFFFF"></rect>
+<rect x="24" y="44" width="72" height="10" rx="2" fill="#14264A"></rect>
+<rect x="24" y="64" width="52" height="6" rx="2" fill="#B4C2DD"></rect>
+<rect x="24" y="77" width="60" height="6" rx="2" fill="#B4C2DD"></rect>
+<rect x="24" y="90" width="44" height="6" rx="2" fill="#B4C2DD"></rect>
+<circle cx="126" cy="76" r="20" fill="#F7B92B"></circle>
+</svg>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em">Drop a presentation here</h2>
+<p style="margin: 0; color: #CBD6EC">PowerPoint or PDF. Your file stays on this laptop.</p>
+</div>
+<button type="button" style="align-self: flex-start; min-height: 52px; padding: 0 26px; border: 0; border-radius: 12px; background: #F7B92B; color: #14264A; font-size: 17px; font-weight: 700">Choose a file</button>
+</section>
+
+<section style="flex: 1.35 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 700">Ready to present</h2>
+<sc-for list="{{decks}}" as="deck" hint-placeholder-count="3">
+<article style="flex: 1; box-sizing: border-box; background: #FFFFFF; border-radius: 16px; padding: 16px 20px 16px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 18px">
+<div aria-hidden="true" style="width: 112px; height: 64px; border-radius: 6px; background: {{deck.bg}}; box-sizing: border-box; padding: 12px; display: flex; flex-direction: column; gap: 6px">
+<div style="width: 60px; height: 8px; border-radius: 2px; background: {{deck.ink}}"></div>
+<div style="width: 40px; height: 5px; border-radius: 2px; background: {{deck.ink}}; opacity: 0.45"></div>
+<div style="width: 48px; height: 5px; border-radius: 2px; background: {{deck.ink}}; opacity: 0.45"></div>
+</div>
+<div style="flex: 1 1 180px; min-width: 0">
+<h3 style="margin: 0; font-size: 18px; font-weight: 700; line-height: 1.25">{{deck.name}}</h3>
+<p style="margin: 4px 0 0; font-size: 15px; color: #52617F">{{deck.meta}}</p>
+</div>
+<a href="MicCheck.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 10px; background: #E2E9F5; color: #14264A; font-weight: 700; text-decoration: none">Present</a>
+</article>
+</sc-for>
+</section>
+</div>
+
+<section style="display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 700">What you can say</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<sc-for list="{{says}}" as="s" hint-placeholder-count="7">
+<span style="display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 10px 10px 10px 0; background: #FFFFFF; font-weight: 600">{{s.t}}</span>
+</sc-for>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+renderVals() {
+return {
+decks: [
+{ name: 'Network security basics', meta: '6 slides, PowerPoint', bg: '#2F5BD0', ink: '#FFFFFF' },
+{ name: 'Introduction to computing', meta: '24 slides, PDF', bg: '#CFE5DC', ink: '#14264A' },
+{ name: 'Department meeting', meta: '9 slides, PowerPoint', bg: '#F9D9C6', ink: '#14264A' }
+],
+says: ['“Hey Favor, next slide”', '“Hey Favor, go back”', '“Hey Favor, go to slide 5”', '“Hey Favor, show the slide about firewalls”', '“Hey Favor, black screen”', '“Hey Favor, start a 5-minute timer”'].map(t => ({ t }))
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Presenter view on your laptop</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFFFFF}a:hover{color:#F7B92B}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 860px; box-sizing: border-box; background: #0E1A33; color: #FFFFFF; font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 16px; line-height: 1.45; padding: 20px 32px 32px; display: flex; flex-direction: column; gap: 20px">
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 28px">
+<h1 style="margin: 0; font-size: 20px; font-weight: 700">Network security basics</h1>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px">
+<span style="font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums">12:40 <span style="font-weight: 500; color: #AFBEDC">of 45:00</span></span>
+<a href="Main.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 10px; background: #223662; font-weight: 700; text-decoration: none">End show</a>
+</div>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch; flex: 1">
+<section aria-label="Current slide" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="aspect-ratio: 16 / 9; box-sizing: border-box; border-radius: 10px; background: {{slideBg}}; color: #14264A; padding: 6% 7%; display: flex; flex-direction: column; justify-content: center; gap: 22px; overflow: hidden">
+<sc-if value="{{showing}}" hint-placeholder-val="{{ true }}">
+<h2 style="margin: 0; font-size: 46px; line-height: 1.08; font-weight: 800; letter-spacing: -0.03em; text-wrap: balance">{{title}}</h2>
+<div style="display: flex; flex-direction: column; gap: 10px; font-size: 24px; line-height: 1.3">
+<sc-for list="{{points}}" as="p" hint-placeholder-count="3"><div>{{p.t}}</div></sc-for>
+</div>
+</sc-if>
+<sc-if value="{{black}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; text-align: center; color: #AFBEDC; font-size: 20px">The audience sees a black screen. Say “Hey Favor, resume”.</p>
+</sc-if>
+</div>
+
+<div role="status" style="box-sizing: border-box; min-height: 92px; border-radius: 16px 16px 16px 0; background: {{heardBg}}; color: {{heardInk}}; padding: 16px 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px">
+<div style="flex: 1 1 280px; min-width: 0; font-size: 22px; line-height: 1.25; font-weight: 700">{{said}}</div>
+<div style="font-size: 17px; font-weight: 600">{{did}}</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600; color: #AFBEDC">Click a phrase to see what Favor does</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<sc-for list="{{phrases}}" as="p" hint-placeholder-count="6">
+<button type="button" onClick="{{ p.say }}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px 10px 10px 0; background: #223662; color: #FFFFFF; font-size: 16px; font-weight: 600; text-align: left">{{p.t}}</button>
+</sc-for>
+</div>
+</div>
+</section>
+
+<aside style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<section style="background: #182A50; border-radius: 16px; padding: 18px 20px; display: flex; align-items: center; gap: 16px">
+<svg width="56" height="40" viewBox="0 0 56 40" role="img" aria-label="Microphone level"><g fill="#F7B92B"><rect x="0" y="14" width="6" height="12" rx="3"></rect><rect x="10" y="7" width="6" height="26" rx="3"></rect><rect x="20" y="0" width="6" height="40" rx="3"></rect><rect x="30" y="9" width="6" height="22" rx="3"></rect><rect x="40" y="4" width="6" height="32" rx="3"></rect><rect x="50" y="15" width="6" height="10" rx="3"></rect></g></svg>
+<div><div style="font-size: 18px; font-weight: 700">Say “Hey Favor”</div><div style="font-size: 15px; color: #AFBEDC">Works without internet</div></div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600; color: #AFBEDC">Next slide</h2>
+<div style="border-radius: 8px; background: #C9D4E8; color: #14264A; padding: 24px 22px; min-height: 84px; box-sizing: border-box; font-size: 22px; line-height: 1.2; font-weight: 800; letter-spacing: -0.02em">{{nextTitle}}</div>
+</section>
+
+<section style="flex: 1; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600; color: #AFBEDC">Your notes</h2>
+<p style="margin: 0; font-size: 20px; line-height: 1.45">{{note}}</p>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600; color: #AFBEDC">Slide {{num}} of {{total}}</h2>
+<div style="display: flex; gap: 6px">
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="6">
+<button type="button" aria-label="{{d.label}}" onClick="{{ d.go }}" style="flex: 1; min-width: 0; height: 44px; border: 0; border-radius: 6px; background: {{d.bg}}; color: {{d.ink}}; font-size: 16px; font-weight: 700">{{d.n}}</button>
+</sc-for>
+</div>
+<div style="display: flex; gap: 10px">
+<button type="button" onClick="{{ back }}" style="flex: 1; min-height: 48px; border: 0; border-radius: 10px; background: #223662; color: #FFFFFF; font-size: 16px; font-weight: 700">Back</button>
+<button type="button" onClick="{{ next }}" style="flex: 1; min-height: 48px; border: 0; border-radius: 10px; background: #FFFFFF; color: #14264A; font-size: 16px; font-weight: 700">Next</button>
+</div>
+</section>
+</aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":916}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { i: 2, black: false, said: '“Hey Favor, next slide”', did: 'Moved to slide 3', kind: 'done' };
+}
+renderVals() {
+const S = [
+{ t: 'Network security basics', p: ['CSE 102'], n: 'Welcome everyone. Ask who has had an account hacked before.' },
+{ t: 'What are we protecting?', p: ['Data', 'Devices', 'People'], n: 'Start with people. Most attacks begin with a message, not a machine.' },
+{ t: 'Threats on a campus network', p: ['Fake login pages', 'Shared passwords', 'Infected flash drives'], n: 'Ask the class for an example of each one before explaining.' },
+{ t: 'Firewalls', p: ['Check traffic going in and out', 'Follow the rules you write', 'Block what the rules do not allow'], n: 'Use the school gate as the example: the guard checks each person against a list.' },
+{ t: 'Passwords that hold up', p: ['Long beats complicated', 'One password for each account', 'Turn on two-step sign-in'], n: 'Do not ask students to say their real passwords.' },
+{ t: 'Questions?', p: ['Next class: wireless security'], n: 'Leave five minutes. Remind them about the assignment.' }
+];
+const { i, black, said, did, kind } = this.state;
+const last = S.length - 1;
+const go = (n, q, msg) => { const k = Math.max(0, Math.min(last, n)); this.setState({ i: k, black: false, said: q, did: msg || 'Moved to slide ' + (k + 1), kind: 'done' }); };
+const fwd = (q) => i === last ? go(last, q, 'This is the last slide') : go(i + 1, q);
+const rev = (q) => i === 0 ? go(0, q, 'This is the first slide') : go(i - 1, q);
+const phrases = [
+['“Hey Favor, next slide”', q => fwd(q)],
+['“Hey Favor, go back”', q => rev(q)],
+['“Hey Favor, go to slide 5”', q => go(4, q)],
+['“Hey Favor, show the slide about firewalls”', q => go(3, q, 'Found it on slide 4')],
+['“Hey Favor, black screen”', q => this.setState({ black: true, said: q, did: 'Screen is black', kind: 'done' })],
+['“Hey Favor, resume”', q => go(i, q, 'Back on slide ' + (i + 1))],
+['“On the next slide we will see…”', q => this.setState({ said: q, did: 'Ignored, you were talking to the class', kind: 'no' })]
+].map(([t, f]) => ({ t, say: () => f(t) }));
+return {
+title: S[i].t, points: S[i].p.map(t => ({ t })), note: S[i].n,
+nextTitle: i < last ? S[i + 1].t : 'End of slides',
+num: i + 1, total: S.length, black, showing: !black,
+slideBg: black ? '#000000' : '#FFFFFF', said, did,
+heardBg: kind === 'done' ? '#F7B92B' : '#33466F', heardInk: kind === 'done' ? '#14264A' : '#FFFFFF',
+phrases, next: () => fwd('Next button'), back: () => rev('Back button'),
+dots: S.map((s, k) => ({ n: k + 1, label: 'Go to slide ' + (k + 1), bg: k === i ? '#F7B92B' : '#223662', ink: k === i ? '#14264A' : '#FFFFFF', go: () => go(k, 'Slide ' + (k + 1) + ' button') }))
+};
+}
+}
+</script>
+</body>
+</html>

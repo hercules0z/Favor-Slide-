@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Voice check before presenting</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#14264A}a:hover{color:#2F5BD0}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 860px; box-sizing: border-box; background: #EEF2F7; color: #14264A; font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 16px; line-height: 1.45; display: flex; flex-wrap: wrap">
+<section style="flex: 1.2 1 480px; min-width: 0; box-sizing: border-box; background: #F7B92B; padding: 32px 56px 48px; display: flex; flex-direction: column; justify-content: space-between; gap: 36px">
+<a href="Main.dc.html" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; font-weight: 700">Back to my slides</a>
+<div style="display: flex; flex-direction: column; gap: 20px">
+<p style="margin: 0; font-size: 20px; font-weight: 600">Say this in your normal teaching voice</p>
+<h1 style="margin: 0; font-size: 76px; line-height: 1; font-weight: 800; letter-spacing: -0.04em; text-wrap: balance">“Hey Favor, {{current}}”</h1>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 20px 28px">
+<svg width="220" height="72" viewBox="0 0 220 72" role="img" aria-label="Your voice level"><g fill="#14264A"><rect x="0" y="30" width="8" height="12" rx="4"></rect><rect x="16" y="22" width="8" height="28" rx="4"></rect><rect x="32" y="10" width="8" height="52" rx="4"></rect><rect x="48" y="0" width="8" height="72" rx="4"></rect><rect x="64" y="16" width="8" height="40" rx="4"></rect><rect x="80" y="24" width="8" height="24" rx="4"></rect><rect x="96" y="8" width="8" height="56" rx="4"></rect><rect x="112" y="2" width="8" height="68" rx="4"></rect><rect x="128" y="14" width="8" height="44" rx="4"></rect><rect x="144" y="26" width="8" height="20" rx="4"></rect><rect x="160" y="18" width="8" height="36" rx="4"></rect><rect x="176" y="24" width="8" height="24" rx="4"></rect><rect x="192" y="30" width="8" height="12" rx="4"></rect><rect x="208" y="33" width="8" height="6" rx="3"></rect></g></svg>
+<button type="button" onClick="{{ heard }}" style="min-height: 52px; padding: 0 24px; border: 0; border-radius: 12px; background: #14264A; color: #FFFFFF; font-size: 17px; font-weight: 700">{{btn}}</button>
+</div>
+</section>
+
+<section style="flex: 1 1 400px; min-width: 0; box-sizing: border-box; padding: 76px 56px 48px; display: flex; flex-direction: column; justify-content: space-between; gap: 32px">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div>
+<h2 style="margin: 0; font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em">{{count}} of 5 learned</h2>
+<p style="margin: 8px 0 0; color: #52617F">You do this once. Favor gets used to your accent and the sound of the room.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; box-sizing: border-box; padding: 0 20px; border-radius: 12px; background: {{r.bg}}; font-size: 18px; font-weight: 600"><span>{{r.t}}</span><span style="font-size: 15px; color: {{r.ink}}">{{r.s}}</span></div>
+</sc-for>
+</div>
+<label style="display: flex; flex-direction: column; gap: 8px; font-weight: 600">What you say before a command
+<input type="text" value="Hey Favor" style="font: inherit; font-size: 18px; height: 52px; box-sizing: border-box; padding: 0 16px; border: 2px solid #8492AF; border-radius: 12px; background: #FFFFFF; color: #14264A">
+</label>
+</div>
+<a href="Presenter.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 56px; border-radius: 12px; background: #14264A; color: #FFFFFF; font-size: 18px; font-weight: 700; text-decoration: none">Start presenting</a>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { n: 2 }; }
+renderVals() {
+const c = ['next slide', 'go back', 'black screen', 'go to slide 5', 'resume'];
+const n = this.state.n, done = n >= c.length;
+return {
+current: done ? 'I am ready' : c[n], count: n,
+btn: done ? 'Start again' : 'Try it: pretend I said it',
+heard: () => this.setState({ n: done ? 0 : n + 1 }),
+rows: c.map((t, k) => ({ t: t[0].toUpperCase() + t.slice(1), s: k < n ? 'Learned' : k === n ? 'Listening' : 'Waiting', bg: k < n ? '#FFFFFF' : k === n ? '#FBDD96' : '#E1E7F1', ink: k < n ? '#1D6B45' : '#46536F' }))
+};
+}
+}
+</script>
+</body>
+</html>

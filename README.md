@@ -62,5 +62,7 @@ Start with [From the source code](INSTALL.md#from-the-source-code), then see
 | `converter` | Turns PowerPoint files into slides |
 | `powerpoint-helper` | Controls PowerPoint on Windows |
 | `windows-app` | Packs everything into `FavorSlides.exe` |
+| [Product specification](Favor%20Slides%20product%20specification/Favor%20Slides%20product%20specification.md) | The plan: who it is for, features and quality targets |
+| [Screen designs](Voice%20slide%20app%20screens-project/README.md) | The first designs of the five screens |
 
 [MIT License](LICENSE)

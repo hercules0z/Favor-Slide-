@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What the class sees on the projector</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; box-sizing: border-box; background: #FFFFFF; color: #14264A; font-family: 'Schibsted Grotesk', system-ui, sans-serif; padding: 72px 80px; display: flex; flex-direction: column; justify-content: space-between">
+<h1 style="margin: 0; font-size: 84px; line-height: 1; font-weight: 800; letter-spacing: -0.04em">Firewalls</h1>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; align-items: center">
+<div style="display: flex; flex-direction: column; gap: 24px; font-size: 32px; line-height: 1.25; font-weight: 500">
+<div>Check traffic going in and out</div>
+<div>Follow the rules you write</div>
+<div>Block what the rules do not allow</div>
+</div>
+<svg width="532" height="300" viewBox="0 0 532 300" role="img" aria-label="A wall lets one message through and stops two others">
+<g fill="#D65A31"><rect x="236" y="0" width="60" height="34"></rect><rect x="236" y="38" width="28" height="34"></rect><rect x="268" y="38" width="28" height="34"></rect><rect x="236" y="76" width="60" height="34"></rect><rect x="236" y="190" width="60" height="34"></rect><rect x="236" y="228" width="28" height="34"></rect><rect x="268" y="228" width="28" height="34"></rect><rect x="236" y="266" width="60" height="34"></rect></g>
+<g fill="none" stroke="#14264A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M96 150h330M408 132l20 18-20 18"></path><path d="M96 54h106M202 38v32"></path><path d="M96 246h106M202 230v32"></path></g>
+<g fill="#2F5BD0"><rect x="0" y="122" width="80" height="56" rx="6"></rect><rect x="448" y="122" width="80" height="56" rx="6"></rect></g>
+<g fill="#9AA7C2"><rect x="0" y="26" width="80" height="56" rx="6"></rect><rect x="0" y="218" width="80" height="56" rx="6"></rect></g>
+</svg>
+</div>
+<div style="align-self: flex-end; display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-radius: 14px 14px 0 14px; background: #F7B92B; font-size: 20px; font-weight: 700">
+<svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><g fill="#14264A"><rect x="0" y="7" width="4" height="8" rx="2"></rect><rect x="7" y="2" width="4" height="18" rx="2"></rect><rect x="14" y="0" width="4" height="22" rx="2"></rect><rect x="21" y="6" width="4" height="10" rx="2"></rect></g></svg>
+<span>Slide 4</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
