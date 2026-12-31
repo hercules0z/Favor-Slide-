@@ -1,5 +1,5 @@
 // A small web server for the built app. It also connects the app to the PowerPoint
-// converter (/api), other languages (/languages), a phone (/phone-link) and PowerPoint itself (/powerpoint).
+// converter (/api), other languages (/languages), news of a newer version (/updates), a phone (/phone-link) and PowerPoint itself (/powerpoint).
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { createServer, request as forward } from 'node:http';
@@ -10,6 +10,7 @@ import { isFromApp, sendJson } from './http.mjs';
 import { createLanguages } from './languages.mjs';
 import { createPhoneLink } from './phone-link.mjs';
 import { createPowerPoint } from './powerpoint.mjs';
+import { createUpdates } from './updates.mjs';
 
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 const TYPES = {
@@ -35,6 +36,7 @@ export function serve(port, { withConverter = true } = {}) {
     'phone-link': createPhoneLink(port + 2, serveFile),
     powerpoint: createPowerPoint(),
     languages: createLanguages(),
+    updates: createUpdates(),
   };
 
   const server = createServer(async (request, response) => {

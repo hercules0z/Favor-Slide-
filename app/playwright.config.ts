@@ -15,6 +15,8 @@ export default defineConfig({
   webServer: {
     command: 'npm run build && node scripts/serve.mjs 4173',
     url: 'http://localhost:4173',
+    // Tests must not depend on the newest release.
+    env: { FAVOR_UPDATES: 'off' },
     reuseExistingServer: false,
   },
 });

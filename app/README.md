@@ -45,6 +45,16 @@ presenter asks, checks them, and keeps them in `.voices`. The addresses and chec
 repository, made with `scripts/pack-voice.py`. Arabic comes straight from alphacephei.com,
 because no licence is stated for that file.
 
+## Updates
+
+When the app opens and there is internet, the local server asks GitHub for the address of the
+newest installer (`scripts/updates.mjs`). It sends nothing about the presenter or the
+slides. A newer version shows a blue bar, but never during a show, and nothing is installed by
+itself. Set `FAVOR_UPDATES` to `off` to turn the check off.
+
+For a new version, raise `version` in `package.json`, build the installer, and publish it as
+`FavorSlides-Setup.exe` in a release named `v` and the version, marked as the latest.
+
 ## Train my voice
 
 If Favor mishears you, open **Train my voice** and say each command two or three times.

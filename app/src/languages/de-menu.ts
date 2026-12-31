@@ -98,6 +98,10 @@ export const menu: Record<string, string> = {
     'Favor behält nur die gelernten Wörter, nie Ihre Aufnahmen. Das Training gilt für das Zuhören auf diesem Laptop, mit „{wake}“. Wenn Sie diese Worte ändern, trainieren Sie noch einmal.',
   'Favor knows your voice better':
     'Favor kennt Ihre Stimme jetzt besser',
+  'Favor Slides {version} is ready. Download it ({size} MB), close Favor Slides, then open the file. Your presentations stay.':
+    'Favor Slides {version} ist da. Laden Sie es herunter ({size} MB), schließen Sie Favor Slides und öffnen Sie dann die Datei. Ihre Präsentationen bleiben erhalten.',
+  'Favor Slides {version} is ready. Your presentations stay.':
+    'Favor Slides {version} ist da. Ihre Präsentationen bleiben erhalten.',
   'Find':
     'Suchen',
   'Find a slide':
@@ -126,6 +130,8 @@ export const menu: Record<string, string> = {
     'Gehört. Sagen Sie es noch einmal.',
   'How easily Favor reacts':
     'Wie leicht Favor reagiert',
+  'How to update':
+    'So aktualisieren Sie',
   'Ignored, no “{wake}”':
     'Ignoriert, ohne „{wake}“',
   'It could not be converted.':
@@ -170,6 +176,8 @@ export const menu: Record<string, string> = {
     'Meine Folien',
   'Network':
     'Netzwerk',
+  'New version':
+    'Neue Version',
   'Next':
     'Weiter',
   'Next button':
@@ -192,6 +200,8 @@ export const menu: Record<string, string> = {
     'Diesen Befehl kennt Favor nicht',
   'Not listening':
     'Hört nicht zu',
+  'Not now':
+    'Nicht jetzt',
   'Not saved for use without internet yet. Reload to try again.':
     'Noch nicht für die Nutzung ohne Internet gespeichert. Laden Sie neu, um es noch einmal zu versuchen.',
   'Not sure enough. Please say it again':

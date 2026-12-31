@@ -19,6 +19,8 @@ export interface Settings {
   voiceChecked: boolean;
   /** What Favor learned in the voice training. It belongs to one language and wake phrase. */
   training: { language?: Language; wakePhrase: string; learned: Learned[] } | null;
+  /** The presenter chose "Not now" for this version, until this time. */
+  updateLater: { version: string; until: number } | null;
 }
 
 const DEFAULTS: Settings = {
@@ -30,6 +32,7 @@ const DEFAULTS: Settings = {
   talkMinutes: 45,
   voiceChecked: false,
   training: null,
+  updateLater: null,
 };
 
 const NOTHING: Learned[] = [];

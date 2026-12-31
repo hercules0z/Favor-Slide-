@@ -1,6 +1,7 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
+import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { _electron, expect, test } from '@playwright/test';
@@ -12,6 +13,7 @@ const asked = process.env.FAVOR_DESKTOP;
 test.skip(!asked, 'The Windows app is tested only when asked');
 
 const PORT = 4521;
+const GITHUB_PORT = 4525;
 const exe =
   asked && asked !== '1'
     ? asked
@@ -37,19 +39,53 @@ test('the Windows app works by itself, in its own windows', async () => {
     APPDATA: process.env.APPDATA!,
     LOCALAPPDATA: process.env.LOCALAPPDATA!,
     FAVOR_PORT: String(PORT),
+    FAVOR_UPDATES: `http://localhost:${GITHUB_PORT}/latest`,
   };
   const args = [
     `--user-data-dir=${data}`,
     '--use-fake-device-for-media-stream',
     `--use-file-for-fake-audio-capture=${path.resolve('e2e/fixtures/hey-favor-next-slide.wav')}`,
   ];
-  const start = () => _electron.launch({ executablePath: exe, args, env, timeout: 60_000 });
+  const start = async () => {
+    const app = await _electron.launch({ executablePath: exe, args, env, timeout: 60_000 });
+    // The windows open on a real screen. Whoever uses this computer must not change the test.
+    await app.evaluate(({ app, BrowserWindow }) => {
+      const shield = (window: Electron.BrowserWindow) => {
+        window.setIgnoreMouseEvents(true);
+        window.setSkipTaskbar(true);
+        window.webContents.on('before-input-event', (event) => event.preventDefault());
+      };
+      BrowserWindow.getAllWindows().forEach(shield);
+      app.on('browser-window-created', (_event, window) => shield(window));
+    });
+    return app;
+  };
   const ready = { app: 'favor-converter', libreoffice: true };
+
+  // Stands in for GitHub with a newer version.
+  const github = createServer(({ url }, response) => {
+    if (url === '/latest') response.writeHead(302, { Location: '/download/v9.8.7/Setup.exe' }).end();
+    else response.writeHead(200, { 'Content-Length': 181_203_988 }).end();
+  }).listen(GITHUB_PORT);
 
   let app = await start();
   try {
     let page = await app.firstWindow();
     await expect(page.getByLabel('Presentation file')).toBeAttached();
+
+    // The installer of a newer version opens in the browser, and the app stays as it is.
+    await app.evaluate(({ shell }) => {
+      shell.openExternal = async (url: string) => void Object.assign(globalThis, { openedUrl: url });
+    });
+    const notice = page.locator('.update-notice');
+    await expect(notice).toContainText('Favor Slides 9.8.7 is ready. Download it (181 MB)');
+    await notice.getByRole('link', { name: 'Download' }).click();
+    await expect
+      .poll(() => app.evaluate(() => Reflect.get(globalThis, 'openedUrl')))
+      .toBe('https://github.com/hercules0z/Favor-Slide-/releases/latest/download/FavorSlides-Setup.exe');
+    expect(app.windows()).toHaveLength(1);
+    await notice.getByRole('button', { name: 'Not now' }).click();
+    await expect(notice).toBeHidden();
 
     // A second start shows the first window and ends.
     const second = spawn(exe, args, { env });
@@ -109,6 +145,7 @@ test('the Windows app works by itself, in its own windows', async () => {
     await expect(page.locator('.voice-download')).toBeHidden({ timeout: 180_000 });
     expect(existsSync(path.join(data, 'voices/model-es.tar.gz'))).toBe(true);
   } finally {
+    github.close();
     // Even after a crash, nothing keeps running. app.process() is only the shell around it.
     process.kill(await app.evaluate(() => process.pid));
   }

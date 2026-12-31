@@ -106,7 +106,7 @@ button { cursor: pointer; }
   color: var(--navy);
   font-weight: 600;
 }
-.voice-download {
+.voice-download, .update-notice {
   width: 100%;
   display: flex;
   flex-wrap: wrap;
@@ -117,6 +117,9 @@ button { cursor: pointer; }
   background: #fbdd96;
   font-weight: 600;
 }
+.update-notice { background: #d3e0f8; }
+.update-notice div { display: flex; flex-wrap: wrap; gap: 10px; }
+.update-notice a { display: flex; align-items: center; text-decoration: none; }
 .voice-download progress { width: 240px; height: 12px; accent-color: var(--navy); }
 
 /* Arabic: letters join, so they must not be pulled together, and lines are taller. */
