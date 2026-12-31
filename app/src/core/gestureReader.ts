@@ -15,7 +15,11 @@ export interface Hand {
   size: number;
 }
 
+/** What the camera sees now, to help the presenter: nothing, some hand, or an open hand. */
+export type Sight = 'nothing' | 'hand' | 'open';
+
 export interface GestureEvents {
+  onSight(sight: Sight): void;
   onReady(): void;
   onSign(sign: Sign): void;
   /** The open hand was seen, but no sign followed. */
@@ -29,7 +33,7 @@ const MIN_SCORE = 0.5;
 export const OPEN_MS = 1000;
 /** A hand closes to a fist on its way to a thumb, so the fist must stay longer. */
 export const HOLD_MS: Record<Sign, number> = { next: 400, back: 400, black: 800 };
-export const WAIT_MS = 4000;
+export const WAIT_MS = 6000;
 /** The camera may miss a hand for a moment. A slow laptop looks less often, so looks count too. */
 const GAP_MS = 300;
 const GAP_LOOKS = 2;
@@ -42,6 +46,8 @@ export class GestureReader {
   private held: { sign: string; since: number; last: number; x: number; y: number; size: number } | null = null;
   private readyUntil: number | null = null;
   private missed = 0;
+  private sight: Sight = 'nothing';
+  private unseen = 0;
 
   constructor(private readonly events: GestureEvents) {}
 
@@ -53,6 +59,7 @@ export class GestureReader {
   /** Give every look, also when there is no hand. Time is in milliseconds. */
   see(hand: Hand | null, time: number): void {
     this.follow(hand, time);
+    this.tell(hand);
     const { held } = this;
     const heldFor = held ? held.last - held.since : 0;
 
@@ -72,6 +79,16 @@ export class GestureReader {
       this.reset();
       this.events.onExpired();
     }
+  }
+
+  private tell(hand: Hand | null): void {
+    this.unseen = hand ? 0 : this.unseen + 1;
+    // One missed picture must not make the message flicker.
+    if (!hand && this.unseen < 4) return;
+    const sight = !hand ? 'nothing' : this.held?.sign === OPEN ? 'open' : 'hand';
+    if (sight === this.sight) return;
+    this.sight = sight;
+    this.events.onSight(sight);
   }
 
   private follow(hand: Hand | null, time: number): void {

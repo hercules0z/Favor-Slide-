@@ -406,6 +406,8 @@ main.home .powerpoint-offer { margin-top: 0; max-width: 760px; }
 .panel p[role='alert'] { color: #ffd9c9; font-weight: 600; }
 .camera ul { display: grid; gap: 4px; font-size: 15px; color: #cbd6ec; }
 /* As in a mirror, so the presenter's right hand is on the right. */
+/* First in the column while it is on, so nobody has to scroll to see it. */
+.camera[data-on] { order: -1; }
 .camera video { width: 100%; border: 3px solid transparent; border-radius: 10px; transform: scaleX(-1); }
 .camera video[data-ready] { border-color: var(--yellow); }
 .panel .camera-state { color: #fff; font-weight: 600; }

@@ -24,8 +24,6 @@ export const menu: Record<string, string> = {
     'شاشة سوداء',
   'Browser’s online service':
     'خدمة المتصفح عبر الإنترنت',
-  'Camera is on. Hold up an open hand.':
-    'الكاميرا تعمل. ارفع يدًا مفتوحة.',
   'Careful: fewer mistakes, a little slower':
     'حذر: أخطاء أقل، وأبطأ قليلًا',
   'Check':
@@ -130,6 +128,8 @@ export const menu: Record<string, string> = {
     'اذهب إلى شرائحي',
   'Go to slide {n}':
     'اذهب إلى الشريحة {n}',
+  'Hand seen. Show your palm, with straight fingers.':
+    'شوهدت يد. أظهر راحة يدك مع أصابع مستقيمة.',
   'Hand sign':
     'إشارة يد',
   'Hand signs (trial)':
@@ -202,6 +202,8 @@ export const menu: Record<string, string> = {
     'لم يُعثر على كاميرا. وصّل واحدة، ثم شغّلها من جديد.',
   'No command heard':
     'لم يُسمع أي أمر',
+  'No hand seen. Hold it up closer, with light on it.':
+    'لا تظهر أي يد. ارفعها أقرب، مع ضوء عليها.',
   'No microphone was found. Plug one in, then turn it on again.':
     'لم يُعثر على ميكروفون. وصّل واحدًا، ثم شغّله من جديد.',
   'No notes for this slide':
@@ -238,6 +240,8 @@ export const menu: Record<string, string> = {
     'يد مفتوحة',
   'Open hand seen. Now make a sign.':
     'شوهدت يد مفتوحة. اصنع إشارة الآن.',
+  'Open hand. Keep it still…':
+    'يد مفتوحة. أبقها ثابتة…',
   'Open projector window':
     'افتح نافذة جهاز العرض',
   'Open your presentation in PowerPoint first.':
@@ -456,6 +460,8 @@ export const menu: Record<string, string> = {
     'لفتح ملفات PowerPoint يحتاج هذا الحاسوب إلى PowerPoint أو إلى LibreOffice، وهو مجاني: libreoffice.org. يمكنك أيضًا رفع الشرائح بصيغة PDF.',
   'To use your voice in this language, download it once ({size} MB). After that it works without internet.':
     'لاستخدام صوتك بالعربية، نزّل {size} ميغابايت مرة واحدة. بعد ذلك يعمل بدون إنترنت.',
+  'Too dark to see your hand. Turn on a light in front of you.':
+    'المكان مظلم جدًا لرؤية يدك. أشعل ضوءًا أمامك.',
   'Train again':
     'أعد التدريب',
   'Train my voice':

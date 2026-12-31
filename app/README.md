@@ -81,7 +81,9 @@ MediaPipe reads the signs on the laptop (`public/gestures/worker.js`), and
 would send usage reports to Google. `scripts/copy-gesture-assets.mjs` takes that out, and
 stops the build if a new version does it in another way.
 
-It was tested with pictures of hands and tried by one presenter. Try it in your room first.
+MediaPipe often misses a clear open hand, so `public/gestures/shape.js` also checks for straight
+fingers. It was measured with one presenter's hand. It needs light on the hand, so try it in your
+room first.
 
 ## Use a phone
 

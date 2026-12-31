@@ -81,7 +81,7 @@ function openWindow({ url }) {
     return {
       action: 'allow',
       overrideBrowserWindowOptions: {
-        ...(projector ? projector.bounds : { width: 960, height: 540 }),
+        ...(projector ? projector.bounds : besideTheControls()),
         title: 'Favor Slides projector',
         backgroundColor: '#000000',
         webPreferences: { backgroundThrottling: false },
@@ -96,6 +96,13 @@ function openWindow({ url }) {
 function findProjector() {
   const laptop = screen.getDisplayMatching(mainWindow.getBounds());
   return screen.getAllDisplays().find(({ id }) => id !== laptop.id);
+}
+
+/** With one screen, over the presenter's copy of the slide, so the controls stay in view. */
+function besideTheControls() {
+  const { x, y, width } = screen.getDisplayMatching(mainWindow.getBounds()).workArea;
+  const wide = Math.round(Math.min(960, width * 0.55));
+  return { x, y, width: wide, height: Math.round((wide * 9) / 16) };
 }
 
 function setUpProjector(window) {

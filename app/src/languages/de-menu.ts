@@ -24,8 +24,6 @@ export const menu: Record<string, string> = {
     'Schwarzer Bildschirm',
   'Browser’s online service':
     'Online-Dienst des Browsers',
-  'Camera is on. Hold up an open hand.':
-    'Die Kamera ist an. Halten Sie eine offene Hand hoch.',
   'Careful: fewer mistakes, a little slower':
     'Vorsichtig: weniger Fehler, etwas langsamer',
   'Check':
@@ -130,6 +128,8 @@ export const menu: Record<string, string> = {
     'Zu meinen Folien',
   'Go to slide {n}':
     'Zu Folie {n}',
+  'Hand seen. Show your palm, with straight fingers.':
+    'Hand gesehen. Zeigen Sie die Handfläche mit geraden Fingern.',
   'Hand sign':
     'Handzeichen',
   'Hand signs (trial)':
@@ -202,6 +202,8 @@ export const menu: Record<string, string> = {
     'Keine Kamera gefunden. Schließen Sie eine an und schalten Sie sie wieder ein.',
   'No command heard':
     'Kein Befehl gehört',
+  'No hand seen. Hold it up closer, with light on it.':
+    'Keine Hand gesehen. Halten Sie sie näher und ins Licht.',
   'No microphone was found. Plug one in, then turn it on again.':
     'Kein Mikrofon gefunden. Schließen Sie eines an und schalten Sie es wieder ein.',
   'No notes for this slide':
@@ -238,6 +240,8 @@ export const menu: Record<string, string> = {
     'Offene Hand',
   'Open hand seen. Now make a sign.':
     'Offene Hand gesehen. Machen Sie jetzt ein Zeichen.',
+  'Open hand. Keep it still…':
+    'Offene Hand. Halten Sie sie still…',
   'Open projector window':
     'Projektorfenster öffnen',
   'Open your presentation in PowerPoint first.':
@@ -456,6 +460,8 @@ export const menu: Record<string, string> = {
     'Zum Öffnen von PowerPoint-Dateien braucht dieser Laptop PowerPoint oder LibreOffice, das kostenlos ist: libreoffice.org. Sie können die Folien auch als PDF hochladen.',
   'To use your voice in this language, download it once ({size} MB). After that it works without internet.':
     'Um Ihre Stimme auf Deutsch zu benutzen, laden Sie einmal {size} MB herunter. Danach geht es ohne Internet.',
+  'Too dark to see your hand. Turn on a light in front of you.':
+    'Zu dunkel, um Ihre Hand zu sehen. Schalten Sie ein Licht vor sich ein.',
   'Train again':
     'Noch einmal trainieren',
   'Train my voice':

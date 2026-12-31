@@ -1,23 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { GestureReader, type GestureEvents, type Hand } from '../core/gestureReader';
+import { GestureReader, type GestureEvents, type Hand, type Sight } from '../core/gestureReader';
 import { t } from '../languages';
 
 export type CameraStatus =
   | { state: 'off'; problem?: string }
   | { state: 'starting' }
-  | { state: 'watching'; stream: MediaStream; isReady: boolean };
+  | { state: 'watching'; stream: MediaStream; isReady: boolean; sight: Sight; isDark: boolean };
 
 type Answer =
   | { type: 'ready' }
   | { type: 'failed'; message: string }
-  | { type: 'hand'; hand: Hand | null; time: number; took: number };
+  | { type: 'hand'; hand: Hand | null; light: number; time: number; took: number };
 
 /** Ten looks a second are enough for a sign, and leave time for listening. */
 const LOOK_MS = 100;
 const WIDTH = 640;
+/** Measured with a real hand: signs were clear from a light of 40 of 255, and often lost near 10. */
+const DARK = 30;
 
 /** Watches for hand signs, only while the presenter has the camera on. */
-export function useGestures(events: GestureEvents) {
+export function useGestures(events: Omit<GestureEvents, 'onSight'>) {
   const [status, setStatus] = useState<CameraStatus>({ state: 'off' });
   const stopRunning = useRef<(() => void) | null>(null);
   const latest = useRef(events);
@@ -59,8 +61,12 @@ export function useGestures(events: GestureEvents) {
     const video = document.createElement('video');
     video.muted = true;
     video.srcObject = camera;
-    const setReady = (isReady: boolean) => setStatus({ state: 'watching', stream: camera, isReady });
+    const seen = { isReady: false, sight: 'nothing' as Sight, isDark: false };
+    const show = (change: Partial<typeof seen>) =>
+      setStatus({ state: 'watching', stream: camera, ...Object.assign(seen, change) });
+    const setReady = (isReady: boolean) => show({ isReady });
     const reader = new GestureReader({
+      onSight: (sight) => show({ sight }),
       onReady: () => (setReady(true), latest.current.onReady()),
       onSign: (sign) => (setReady(false), latest.current.onSign(sign)),
       onExpired: () => (setReady(false), latest.current.onExpired()),
@@ -94,6 +100,9 @@ export function useGestures(events: GestureEvents) {
         }, fail);
         return;
       }
+      // A little more light is needed to end the warning, so it does not flicker.
+      const isDark = data.light < (seen.isDark ? DARK + 5 : DARK);
+      if (isDark !== seen.isDark) show({ isDark });
       reader.see(data.hand, data.time);
       timer = setTimeout(look, Math.max(0, LOOK_MS - (performance.now() - data.time)));
     };

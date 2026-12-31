@@ -24,8 +24,6 @@ export const menu: Record<string, string> = {
     'Pantalla negra',
   'Browser’s online service':
     'Servicio en línea del navegador',
-  'Camera is on. Hold up an open hand.':
-    'La cámara está activada. Levante una mano abierta.',
   'Careful: fewer mistakes, a little slower':
     'Cuidadoso: menos errores, un poco más lento',
   'Check':
@@ -130,6 +128,8 @@ export const menu: Record<string, string> = {
     'Ir a mis diapositivas',
   'Go to slide {n}':
     'Ir a la diapositiva {n}',
+  'Hand seen. Show your palm, with straight fingers.':
+    'Mano vista. Muestre la palma, con los dedos rectos.',
   'Hand sign':
     'Seña con la mano',
   'Hand signs (trial)':
@@ -202,6 +202,8 @@ export const menu: Record<string, string> = {
     'No se encontró ninguna cámara. Conecte una y vuelva a activarla.',
   'No command heard':
     'No se oyó ningún comando',
+  'No hand seen. Hold it up closer, with light on it.':
+    'No se ve ninguna mano. Levántela más cerca, con luz.',
   'No microphone was found. Plug one in, then turn it on again.':
     'No se encontró ningún micrófono. Conecte uno y vuelva a activarlo.',
   'No notes for this slide':
@@ -238,6 +240,8 @@ export const menu: Record<string, string> = {
     'Mano abierta',
   'Open hand seen. Now make a sign.':
     'Mano abierta vista. Ahora haga una seña.',
+  'Open hand. Keep it still…':
+    'Mano abierta. Manténgala quieta…',
   'Open projector window':
     'Abrir la ventana del proyector',
   'Open your presentation in PowerPoint first.':
@@ -456,6 +460,8 @@ export const menu: Record<string, string> = {
     'Para abrir archivos de PowerPoint, este portátil necesita PowerPoint o LibreOffice, que es gratis: libreoffice.org. También puede subir las diapositivas en PDF.',
   'To use your voice in this language, download it once ({size} MB). After that it works without internet.':
     'Para usar su voz en español, descargue {size} MB una sola vez. Después funciona sin internet.',
+  'Too dark to see your hand. Turn on a light in front of you.':
+    'Está demasiado oscuro para ver su mano. Encienda una luz delante de usted.',
   'Train again':
     'Entrenar de nuevo',
   'Train my voice':

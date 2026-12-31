@@ -121,7 +121,7 @@ test('the Windows app works by itself, in its own windows', async () => {
     await expect(page.getByRole('status')).toContainText('Moved to slide 2', { timeout: 40_000 });
     await expect(projector.locator('.projector canvas[data-slide="2"]')).toBeVisible();
     await page.getByRole('button', { name: 'Turn on camera' }).click();
-    await expect(page.getByText('Camera is on. Hold up an open hand.')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText('No hand seen. Hold it up closer, with light on it.')).toBeVisible({ timeout: 30_000 });
     const closed = projector.waitForEvent('close');
     await page.getByRole('button', { name: 'End show' }).click();
     await closed;

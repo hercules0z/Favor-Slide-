@@ -1,6 +1,8 @@
 import { expect, test } from 'vitest';
 import { GestureReader, type Hand } from '../src/core/gestureReader';
 // @ts-ignore The build scripts are plain JavaScript.
+import { readShape } from '../public/gestures/shape.js';
+// @ts-ignore The build scripts are plain JavaScript.
 import { withoutReports } from '../scripts/copy-gesture-assets.mjs';
 
 const hand = (sign: string, change: Partial<Hand> = {}): Hand => ({ sign, score: 0.8, x: 0.5, y: 0.4, size: 0.15, ...change });
@@ -9,6 +11,7 @@ const hand = (sign: string, change: Partial<Hand> = {}): Hand => ({ sign, score:
 function play(steps: [string | ((i: number) => Hand | null), number][]): string[] {
   const events: string[] = [];
   const reader = new GestureReader({
+    onSight: () => {},
     onReady: () => events.push('ready'),
     onSign: (sign) => events.push(sign),
     onExpired: () => events.push('expired'),
@@ -42,7 +45,7 @@ test('a hand that closes to a fist on its way to a thumb is not a fist', () => {
 });
 
 test('without a sign the attention ends', () => {
-  expect(play([['Open_Palm', 1300], ['-', 5000], ['Thumb_Up', 1000]])).toEqual(['ready', 'expired']);
+  expect(play([['Open_Palm', 1300], ['-', 7000], ['Thumb_Up', 1000]])).toEqual(['ready', 'expired']);
 });
 
 test('missed and unsure pictures do not break a sign', () => {
@@ -54,10 +57,34 @@ test('missed and unsure pictures do not break a sign', () => {
 test('a slow laptop, with a look every 0.9 seconds, still understands a sign', () => {
   const events: string[] = [];
   const reader = new GestureReader({
+    onSight: () => {},
     onReady: () => events.push('ready'), onSign: (sign) => events.push(sign), onExpired: () => events.push('expired'),
   });
   ['Open_Palm', 'Open_Palm', 'Open_Palm', 'Thumb_Up', 'Thumb_Up'].forEach((sign, i) => reader.see(hand(sign), i * 900));
   expect(events).toEqual(['ready', 'next']);
+});
+
+test('the presenter is told what the camera sees, without flicker', () => {
+  const sights: string[] = [];
+  const reader = new GestureReader({ onSight: (sight) => sights.push(sight), onReady() {}, onSign() {}, onExpired() {} });
+  [null, hand('None'), null, hand('None'), hand('Open_Palm'), null, hand('Open_Palm'), null, null, null, null, null]
+    .forEach((seen, i) => reader.see(seen, i * 100));
+  expect(sights).toEqual(['hand', 'open', 'nothing']);
+});
+
+/** 21 points: a wrist, a thumb, and four fingers with their tips at the given height. */
+function points(tip: number, thumb: number) {
+  const finger = (x: number) => [0.5, 0.7, (0.7 + tip) / 2 + 0.05, tip].map((y) => ({ x, y: 1 - y }));
+  return [{ x: 0.5, y: 1 }, ...[0.2, 0.4, 0.5, thumb].map((y) => ({ x: 0.35, y: 1 - y })), ...[0.4, 0.47, 0.54, 0.6].flatMap(finger)];
+}
+
+test('the shape of the fingers names a sign', () => {
+  expect(readShape(points(1, 0.6))).toBe('Open_Palm');
+  expect(readShape(points(0.4, 1.1))).toBe('Thumb_Up');
+  expect(readShape(points(0.4, 0.5))).toBeNull();
+  expect(readShape(points(0.4, 0.05))).toBe('Thumb_Down');
+  // Fingers that point down are a hand at rest.
+  expect(readShape(points(1, 0.6).map(({ x, y }) => ({ x, y: -y })))).toBeNull();
 });
 
 test('our copy of MediaPipe refuses a version whose reports it does not know', () => {
