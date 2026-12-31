@@ -1,0 +1,127 @@
+# Favor Slides
+
+Upload a PowerPoint or PDF and move the slides with your voice: “Hey Favor, next
+slide”. This is version 3 of the product specification. It works without internet.
+
+## Run it
+
+You need Chrome, Node.js, Python 3.10 or newer, and LibreOffice (for PowerPoint files).
+
+```
+npm install
+npm start
+```
+
+This opens http://localhost:4321 in Chrome. The first start sets up the PowerPoint
+converter and needs internet. When the page says “Ready to use without internet”,
+the app also opens with the internet, or even this program, switched off. Only
+converting a new PowerPoint file needs this program running.
+
+To install it like a normal app, use the install icon in Chrome’s address bar.
+
+`samples/` has a PowerPoint and a PDF to try.
+
+## Voice commands
+
+Say “Hey Favor” and then: next slide, go back, go to slide 5, first slide, last
+slide, black screen, resume, start a 5-minute timer, stop the timer, show the slide
+about firewalls (or: find firewalls).
+
+Searching uses the words on the slides. If several slides fit, the laptop lists them
+and the projector waits. By voice, it knows only words in the speech model, so use
+the Find box for unusual names.
+
+Keys: arrows, Space, Page Up / Page Down, Home, End, and B for a black screen.
+
+## Train my voice
+
+If Favor mishears you, open **Train my voice** and say each command two or three times.
+The speech engine itself does not change. Instead, Favor remembers the words that the
+engine writes when you speak, and then plays your tries again to check that this helps.
+Only those words are kept, never the sound. Training belongs to one laptop and one wake
+phrase, and works only with listening on the laptop.
+
+## Use a phone
+
+In a show, choose **Connect a phone** and point the phone’s camera at the code. The
+phone must be on the same Wi-Fi, or the laptop on the phone’s hotspot. No internet is
+needed. Allow access if Windows Firewall asks.
+
+The phone warns that the page is not private, because the laptop makes its own
+certificate. The code holds a secret that changes every time, one phone can join, and
+the laptop stops listening for phones when you disconnect or end the show.
+
+## Present in PowerPoint
+
+This keeps animations and videos, and needs Windows with PowerPoint. Open the file in
+PowerPoint, then choose **Present in PowerPoint** in the app. Voice timers show only on
+the laptop there.
+
+## Move a presentation to another laptop
+
+Choose **Save to a file** under a presentation, carry the `.favor` file over, and open
+it there with **Choose a file**. Notes come along.
+
+## Test with real voices
+
+Put recordings in a folder with a `labels.csv`:
+
+```
+file,said
+ama-01.wav,next slide
+ama-02.wav,go to slide 12
+sermon-01.wav,none
+```
+
+To test searching, add a `slides.txt` with the words of the slides.
+Use `none` for normal speech, where nothing should happen. Then run:
+
+```
+npm run voice-test -- "C:\path\to\folder"
+```
+
+It prints each mistake and the share of commands heard correctly. The target is 95%.
+Every speaker must give written consent, and recordings should not be kept in this folder.
+
+## Check the code
+
+```
+npm test                          # voice rules and slide rules
+npm run test:e2e                  # the whole app in Chrome, also with the server off
+cd ../converter
+.venv\Scripts\python -m unittest  # the PowerPoint converter
+```
+
+To test PowerPoint control, open `samples/Network security basics.pptx` in PowerPoint,
+add an animation to the text on slide 2, and run:
+
+```
+$env:FAVOR_POWERPOINT = '1'; npx playwright test powerpoint
+```
+
+`npm run dev` runs the development version, which shows code changes at once. The phone
+and PowerPoint control work only with `npm start`.
+
+## Put it online
+
+`npm run build` makes `dist/`. Upload it to any static host with HTTPS. PowerPoint
+upload also needs the converter on a server with LibreOffice. Build with
+`VITE_CONVERTER_URL` set to its `/api/convert` address, and run it with
+`FAVOR_ORIGINS` set to the app’s address. Add a limit on who can use it first: it
+has no sign-in and no rate limit.
+
+## Where things are
+
+| Folder | What it does |
+| --- | --- |
+| `src/speech` | Speech engines. `VoskEngine.ts` listens offline, `grammar.ts` lists what it listens for |
+| `src/core` | Command reader, its timing rules, and the slide controller |
+| `src/library` | Saved presentations and PowerPoint upload |
+| `src/pdf` | Opens and draws PDF files |
+| `src/show` | Projector link, keyboard, timer and microphone wiring |
+| `src/phone` | The phone page, and the laptop’s side of the phone link |
+| `src/screens` | Home, Voice check, Presenter and Projector screens |
+| `public/vosk` | Speech model: vosk-model-small-en-us-0.15, Apache 2.0, from alphacephei.com |
+| `scripts` | The local server: phone link, PowerPoint link, start and test commands |
+| `../powerpoint-helper` | Windows program that controls PowerPoint |
+| `../converter` | PowerPoint to PDF, with speaker notes |
